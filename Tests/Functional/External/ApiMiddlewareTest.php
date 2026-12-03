@@ -373,7 +373,7 @@ final class ApiMiddlewareTest extends FunctionalTestCase
         $id = $this->mails()[0]->id;
         $logger = new RecordingLogger();
         $api = $this->middleware(['LETTERBOX_EXTERNAL_ACCESS' => 'Testing', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN], $logger);
-        chmod($this->path, 0444);
+        chmod($this->path, 0o444);
 
         try {
             foreach (['/_letterbox/api/v1/messages/'.$id, '/_letterbox/api/v1/messages'] as $path) {
@@ -387,7 +387,7 @@ final class ApiMiddlewareTest extends FunctionalTestCase
                 self::assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'));
             }
         } finally {
-            chmod($this->path, 0644);
+            chmod($this->path, 0o644);
         }
 
         self::assertSame(array_fill(0, 2, 'error The API could not change the mailbox: RuntimeException'), $logger->lines);

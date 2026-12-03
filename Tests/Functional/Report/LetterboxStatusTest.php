@@ -57,7 +57,7 @@ final class LetterboxStatusTest extends FunctionalTestCase
         $this->path = Environment::getVarPath().'/letterbox-test/status.mbox';
         GeneralUtility::mkdir_deep(dirname($this->path));
         if (is_file($this->path)) {
-            chmod($this->path, 0644);
+            chmod($this->path, 0o644);
             unlink($this->path);
         }
         $this->useMailSettings([]);
@@ -72,7 +72,7 @@ final class LetterboxStatusTest extends FunctionalTestCase
     protected function tearDown(): void
     {
         if (is_file($this->path)) {
-            chmod($this->path, 0644);
+            chmod($this->path, 0o644);
         }
         parent::tearDown();
     }
@@ -144,7 +144,7 @@ final class LetterboxStatusTest extends FunctionalTestCase
     public function unwritableFileWarns(): void
     {
         $this->append('Subject');
-        chmod($this->path, 0444);
+        chmod($this->path, 0o444);
 
         $status = $this->provider()->getStatus()['file'];
 
