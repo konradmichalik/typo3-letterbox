@@ -34,8 +34,8 @@ Catches TYPO3 mails in an [mbox](https://en.wikipedia.org/wiki/Mbox) file and sh
 
 ### Requirements
 
-* TYPO3 13.4 LTS or 14.3 LTS
-* PHP 8.2 to 8.5
+* TYPO3 13.4 LTS or 14.x
+* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 

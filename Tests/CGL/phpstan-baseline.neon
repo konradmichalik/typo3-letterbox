@@ -1,2 +1,265 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Calling DateTimeImmutable\:\:__construct\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''full''\)\.$#'
+			identifier: disallowed.new
+			count: 1
+			path: ../../Classes/Command/PruneCommand.php
+
+		-
+			message: '#^Calling DateTimeImmutable\:\:__construct\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''full''\)\.$#'
+			identifier: disallowed.new
+			count: 1
+			path: ../../Classes/Command/ReceiveCommand.php
+
+		-
+			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Command\\SendmailArguments\:\:fromArgv\(\)" is 13, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Command/SendmailArguments.php
+
+		-
+			message: '#^Calling DateTimeImmutable\:\:__construct\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''full''\)\.$#'
+			identifier: disallowed.new
+			count: 1
+			path: ../../Classes/Controller/InboxController.php
+
+		-
+			message: '#^Class cognitive complexity is 46, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/Controller/InboxController.php
+
+		-
+			message: '#^Class cognitive complexity is 42, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/Domain/Repository/MailRepository.php
+
+		-
+			message: '#^Class cognitive complexity is 41, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/External/Api/ApiMiddleware.php
+
+		-
+			message: '#^Calling time\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''timestamp''\)\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: ../../Classes/External/Tester/TesterSession.php
+
+		-
+			message: '#^Class cognitive complexity is 44, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/Html/InlineImages.php
+
+		-
+			message: '#^Calling DateTimeImmutable\:\:__construct\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''full''\)\.$#'
+			identifier: disallowed.new
+			count: 1
+			path: ../../Classes/Mail/LetterboxTransport.php
+
+		-
+			message: '#^Calling DateTimeImmutable\:\:__construct\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''full''\)\.$#'
+			identifier: disallowed.new
+			count: 1
+			path: ../../Classes/Mail/RetentionService.php
+
+		-
+			message: '#^Class cognitive complexity is 53, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/Mbox/AttachmentCounter.php
+
+		-
+			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Mbox\\AttachmentCounter\:\:children\(\)" is 12, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Mbox/AttachmentCounter.php
+
+		-
+			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Mbox\\AttachmentCounter\:\:countMultipart\(\)" is 12, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Mbox/AttachmentCounter.php
+
+		-
+			message: '#^Exception code 4180227591 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailIndex.php
+
+		-
+			message: '#^Exception code 9310776254 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailIndex.php
+
+		-
+			message: '#^Exception code 2941090058 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/Mailbox.php
+
+		-
+			message: '#^Class cognitive complexity is 50, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Mbox\\MailboxWriter\:\:remove\(\)" is 13, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Mbox\\MailboxWriter\:\:writeWithout\(\)" is 12, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 2593671261 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 3176849210 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 4417290635 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 5290174836 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 6402518838 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 7120936482 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 8094390312 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 8293706140 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 8800415279 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 2
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 8800415279 is thrown in more than one place\.$#'
+			identifier: exceptionCode.duplicate
+			count: 2
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Exception code 9787691864 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../../Classes/Mbox/MailboxWriter.php
+
+		-
+			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Mbox\\MessageParser\:\:summarize\(\)" is 13, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Mbox/MessageParser.php
+
+		-
+			message: '#^Offset 0 on array\{non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../Functional/Controller/InboxControllerTest.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, non\-empty\-string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../Functional/Controller/InboxControllerTest.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 4
+			path: ../Functional/Controller/InboxControllerTest.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: ../Functional/Controller/InboxControllerTest.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 4
+			path: ../Functional/Controller/InboxControllerTest.php
+
+		-
+			message: '#^Offset 2 on array\{non\-falsy\-string, non\-empty\-string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../Functional/Controller/InboxControllerTest.php
+
+		-
+			message: '#^Offset 0 on array\{non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../Functional/External/TesterInboxMiddlewareTest.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: ../Functional/External/TesterInboxMiddlewareTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''TYPO3\\\\CMS\\\\Reports\\\\Status'' and TYPO3\\CMS\\Reports\\Status will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Functional/Report/LetterboxStatusTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_CONF_VARS''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 5
+			path: ../Unit/External/ExternalAccessGuardTest.php
+
+		-
+			message: '#^Offset 0 on array\{non\-falsy\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: ../Unit/Html/MailHtmlDocumentTest.php
+
+		-
+			message: '#^Exception code 3086341176 is outside the range 1000000000 to 2147483647\.$#'
+			identifier: exceptionCode.outOfRange
+			count: 1
+			path: ../Unit/Mbox/MailboxTest.php
