@@ -74,7 +74,7 @@ final class MailHtmlDocumentTest extends TestCase
     public function repeatedInlineImageIsEmbeddedOnceAndKeepsItsSize(): void
     {
         // A transparent PNG of 2 x 3 pixels.
-        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4TyQeVAoAqY0t0zw9NLIAAAAASUVORK5CYII=', true);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4TyQeVAoAqY0t0zw9NLIAAAAASUVORK5CYII=', true);
         $mail = $this->mailWithHtml('<img src="cid:logo" class="a" alt="Logo"><p>x</p><img src="cid:logo" width="20"><img src="cid:logo" style="background:red">', [
             new Attachment(0, 'logo.png', '<logo>', 'image/png', 3, $png),
         ]);
@@ -92,7 +92,7 @@ final class MailHtmlDocumentTest extends TestCase
     #[Test]
     public function repeatedInlineImageWithObjectFitKeepsItsDataUri(): void
     {
-        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4TyQeVAoAqY0t0zw9NLIAAAAASUVORK5CYII=', true);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4TyQeVAoAqY0t0zw9NLIAAAAASUVORK5CYII=', true);
         $mail = $this->mailWithHtml('<img src="cid:logo"><img src="cid:logo" style="width:200px;height:200px;object-fit:contain">', [
             new Attachment(0, 'logo.png', '<logo>', 'image/png', 3, $png),
         ]);
@@ -105,7 +105,7 @@ final class MailHtmlDocumentTest extends TestCase
     #[Test]
     public function repeatedInlineImageStyledByAStylesheetWithObjectFitKeepsItsDataUri(): void
     {
-        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4TyQeVAoAqY0t0zw9NLIAAAAASUVORK5CYII=', true);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4TyQeVAoAqY0t0zw9NLIAAAAASUVORK5CYII=', true);
         $mail = $this->mailWithHtml('<style>.logo{width:200px;height:200px;object-fit:contain}</style><img src="cid:logo" class="logo"><img src="cid:logo" class="logo">', [
             new Attachment(0, 'logo.png', '<logo>', 'image/png', 3, $png),
         ]);
