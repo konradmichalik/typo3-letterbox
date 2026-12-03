@@ -16,10 +16,9 @@
 
 Catches TYPO3 mails in an [mbox](https://en.wikipedia.org/wiki/Mbox) file and shows them in the backend, for local, stage and test systems.
 
-> [!NOTE]
-> Test systems must not send real mails to real people, but testers need to see what a mail looks like. Letterbox catches outgoing mails in a local mbox file and shows them in the backend, so nothing leaves the system.
-
 ![Letterbox backend module with mail list and HTML preview](docs/images/backend-module.png)
+
+Test systems must not send real mails to real people, but testers need to see what a mail looks like. Letterbox catches outgoing mails in a local mbox file and shows them in the backend, so nothing leaves the system.
 
 ## ✨ Features
 
@@ -48,7 +47,6 @@ composer require konradmichalik/typo3-letterbox
 
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/typo3_letterbox/version/shields.svg)](https://extensions.typo3.org/extension/typo3_letterbox)
 [![TER downloads](https://typo3-badges.dev/badge/typo3_letterbox/downloads/shields.svg)](https://extensions.typo3.org/extension/typo3_letterbox)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_letterbox).
