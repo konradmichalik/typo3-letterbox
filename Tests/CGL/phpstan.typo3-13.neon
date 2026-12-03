@@ -1,0 +1,20 @@
+includes:
+	- phpstan.neon
+
+parameters:
+	# The widget implements an interface that exists from TYPO3 14 on, PHPStan cannot ignore that error.
+	# Configuration/Services.php registers the widget only when the interface exists.
+	excludePaths:
+		- ../../Classes/Widgets/AdminOnlyRecentMailsWidget.php
+
+	ignoreErrors:
+		# TYPO3 14 only. InboxController calls it behind a major version check.
+		-
+			identifier: method.notFound
+			message: '#DocHeaderComponent::disableAutomaticReloadButton\(\)#'
+			path: ../../Classes/Controller/InboxController.php
+		# Overrides AbstractPaginator::getTotalNumberOfItems() from TYPO3 14 on, 13.4 has no parent method.
+		-
+			identifier: shipmonk.deadMethod
+			message: '#MailPaginator::getTotalNumberOfItems#'
+			path: ../../Classes/Pagination/MailPaginator.php
