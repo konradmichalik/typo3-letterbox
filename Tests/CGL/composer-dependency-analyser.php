@@ -42,4 +42,16 @@ $configuration
     ->ignoreErrorsOnPackage('typo3/cms-dashboard', [ErrorType::DEV_DEPENDENCY_IN_PROD])
 ;
 
+// A freshly generated extension has no classes yet, so nothing in production code uses the core.
+$hasClasses = is_dir($rootPath.'/Classes') && [] !== array_filter(
+    iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootPath.'/Classes', FilesystemIterator::SKIP_DOTS))),
+    static fn (SplFileInfo $file): bool => 'php' === $file->getExtension(),
+);
+if (!$hasClasses) {
+    $configuration
+        ->ignoreErrorsOnPackage('typo3/cms-core', [ErrorType::UNUSED_DEPENDENCY, ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+        ->disableReportingUnmatchedIgnores()
+    ;
+}
+
 return $configuration;

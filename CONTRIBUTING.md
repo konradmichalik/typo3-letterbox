@@ -20,8 +20,6 @@ ddev start
 ddev composer install
 ```
 
-If a linter immediately reports `Command "normalize" is not defined`, the isolated `Tests/CGL` toolchain was not installed yet. Run `ddev composer install` a second time (observed on the very first install of a fresh checkout).
-
 ## Run linters
 
 ```bash
@@ -54,6 +52,14 @@ ddev composer cgl sca:php
 
 # Composer dependency analysis
 ddev composer cgl analyze
+```
+
+## Run migrations
+
+```bash
+# Rector, dry run first
+ddev composer cgl migration:rector -- --dry-run
+ddev composer cgl migration
 ```
 
 ## Run tests
