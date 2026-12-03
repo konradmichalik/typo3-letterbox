@@ -79,7 +79,7 @@ final class SendTestMailsCommand extends Command
                 ->text('This is the plain text body of the test mail.'),
             fn (int $no): Email => $this->base($no, 'HTML with inline image')
                 ->text('This mail contains an inline image.')
-                ->embed((string) base64_decode(self::INLINE_IMAGE, true), 'letterbox-inline', 'image/png')
+                ->embed(base64_decode(self::INLINE_IMAGE, true), 'letterbox-inline', 'image/png')
                 ->html('<p>This is the <strong>HTML body</strong> with an inline image: <img src="cid:letterbox-inline" alt="Inline test image" width="32" height="32"></p>'),
             fn (int $no): Email => $this->base($no, 'HTML with attachment')
                 ->text('This mail contains an attachment.')
