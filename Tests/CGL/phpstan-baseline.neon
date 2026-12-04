@@ -263,3 +263,46 @@ parameters:
 			identifier: exceptionCode.outOfRange
 			count: 1
 			path: ../Unit/Mbox/MailboxTest.php
+
+		# Used only by tests since the dead code detector ignores test usages (template 0.2.1). Follow-up: mark as @api or remove.
+		-
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Check\\Finding\:\:\$arguments is never read \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Check/Finding.php
+
+		-
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Check\\Finding\:\:\$excerpt is never read \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Check/Finding.php
+
+		-
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Check\\Finding\:\:\$message is never read \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Check/Finding.php
+
+		-
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Check\\Finding\:\:\$rule is never read \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Check/Finding.php
+
+		-
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Domain\\Model\\Mail\:\:\$replyTo is never read \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Domain/Model/Mail.php
+
+		-
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Domain\\Model\\Mail\:\:\$size is never read \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Domain/Model/Mail.php
+
+		-
+			message: '#^Unused KonradMichalik\\Typo3Letterbox\\Domain\\Repository\\MailRepository\:\:latest \(all usages excluded by tests excluder\)$#'
+			identifier: shipmonk.deadMethod
+			count: 1
+			path: ../../Classes/Domain/Repository/MailRepository.php
