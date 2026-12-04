@@ -54,9 +54,9 @@ return RectorConfig::configure()
             'ext_localconf.php',
             'ext_tables.php',
         ],
-        // Test classes are instantiated by PHPUnit, constructor injection breaks them.
+        // PHPUnit instantiates test cases itself, constructor injection does not reach them.
         GeneralUtilityMakeInstanceToConstructorPropertyRector::class => [
-            $rootPath.'/Tests/*',
+            $rootPath.'/Tests',
         ],
     ])
     ->withTypeCoverageLevel(0)
