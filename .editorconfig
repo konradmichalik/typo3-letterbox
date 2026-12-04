@@ -62,3 +62,8 @@ insert_final_newline = unset
 trim_trailing_whitespace = unset
 indent_style = unset
 indent_size = unset
+
+# mbox fixtures end every message with an empty line, part of the format
+[*.mbox]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
