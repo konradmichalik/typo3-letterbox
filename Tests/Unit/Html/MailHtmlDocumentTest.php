@@ -443,6 +443,6 @@ final class MailHtmlDocumentTest extends TestCase
      */
     private function mailWithHtml(string $html, array $attachments = []): Mail
     {
-        return new Mail('id', '<m@x>', 's', null, null, [], [], [], [], '', $html, $attachments, [], 0, '', []);
+        return new Mail('id', '<m@x>', 's', null, null, [], [], [], '', $html, $attachments, [], '', []);
     }
 }

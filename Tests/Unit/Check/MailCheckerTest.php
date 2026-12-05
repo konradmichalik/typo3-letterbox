@@ -216,7 +216,7 @@ final class MailCheckerTest extends TestCase
     {
         $findings = $this->check($this->mail('', '', [new MailLink('http://example.org', false)], 'a@example.net'), ['example.org']);
 
-        self::assertEqualsCanonicalizing(['http_link', 'missing_text', 'from_not_site_domain'], array_map(static fn (Finding $f): string => $f->rule, $findings));
+        self::assertEqualsCanonicalizing(['http_link', 'missing_text', 'from_not_site_domain'], array_map($this->ruleOf(...), $findings));
     }
 
     #[Test]
@@ -232,10 +232,10 @@ final class MailCheckerTest extends TestCase
             $findings = $this->check($this->htmlMail($html));
             self::assertLessThanOrEqual(9, count($findings));
         }
-        $oversized = array_map(static fn (Finding $f): string => $f->rule, $this->check($this->htmlMail($tooLarge)));
+        $oversized = array_map($this->ruleOf(...), $this->check($this->htmlMail($tooLarge)));
         self::assertContains('html_size', $oversized);
         self::assertNotContains('remote_image', $oversized);
-        self::assertNotContains('script_or_form', array_map(static fn (Finding $f): string => $f->rule, $this->check($this->htmlMail($tooMany))));
+        self::assertNotContains('script_or_form', array_map($this->ruleOf(...), $this->check($this->htmlMail($tooMany))));
     }
 
     #[Test]
@@ -266,7 +266,7 @@ final class MailCheckerTest extends TestCase
     private function find(array $findings, string $rule): ?Finding
     {
         foreach ($findings as $finding) {
-            if ($rule === $finding->rule) {
+            if ($rule === $this->ruleOf($finding)) {
                 return $finding;
             }
         }
@@ -279,10 +279,18 @@ final class MailCheckerTest extends TestCase
      */
     private function only(array $findings, string $rule): Finding
     {
-        $matches = array_values(array_filter($findings, static fn (Finding $f): bool => $rule === $f->rule));
+        $matches = array_values(array_filter($findings, fn (Finding $f): bool => $rule === $this->ruleOf($f)));
         self::assertCount(1, $matches, $rule);
 
         return $matches[0];
+    }
+
+    /**
+     * The rule is the first segment below "check." of the label key.
+     */
+    private function ruleOf(Finding $finding): string
+    {
+        return explode('.', $finding->message)[1] ?? '';
     }
 
     private function htmlMail(string $html): Mail
@@ -295,6 +303,6 @@ final class MailCheckerTest extends TestCase
      */
     private function mail(string $text, string $html, array $links, string $from): Mail
     {
-        return new Mail('id', '<id@example.org>', 'Subject', null, '' === $from ? null : new Address($from), [], [], [], [], $text, $html, [], [], 0, '', $links);
+        return new Mail('id', '<id@example.org>', 'Subject', null, '' === $from ? null : new Address($from), [], [], [], $text, $html, [], [], '', $links);
     }
 }

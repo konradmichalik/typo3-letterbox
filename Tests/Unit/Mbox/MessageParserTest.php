@@ -69,9 +69,7 @@ final class MessageParserTest extends TestCase
         self::assertSame('Rec One', $mail->to[0]->name);
         self::assertSame(['cc@example.org'], array_map(static fn (Address $a): string => $a->address, $mail->cc));
         self::assertSame(['hidden@example.org'], array_map(static fn (Address $a): string => $a->address, $mail->bcc));
-        self::assertSame(['reply@example.org'], array_map(static fn (Address $a): string => $a->address, $mail->replyTo));
         self::assertSame('2026-10-27T10:00:00+00:00', $mail->date?->format('c'));
-        self::assertSame(strlen($raw), $mail->size);
         self::assertSame($raw, $mail->source);
         self::assertStringContainsString('Reset here', $mail->text);
         self::assertStringContainsString('<a href="https://example.org/other">', str_replace("'", '"', $mail->html));

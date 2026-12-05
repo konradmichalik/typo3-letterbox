@@ -313,17 +313,6 @@ final class MailRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function latestReturnsNewestMatching(): void
-    {
-        $this->appendTo('old', 'anna@customer.example');
-        $this->appendTo('newest other', 'bob@other.example');
-
-        self::assertSame('old', $this->repository->latest(MailFilter::all()->withRecipient('anna@customer.example'))?->subject);
-        self::assertSame('newest other', $this->repository->latest(MailFilter::all())?->subject);
-        self::assertNull($this->repository->latest(MailFilter::all()->withRecipient('nobody@example.org')));
-    }
-
-    #[Test]
     public function pruneKeepsNewestMaxMessages(): void
     {
         foreach (['one', 'two', 'three', 'four', 'five'] as $subject) {
@@ -447,12 +436,6 @@ final class MailRepositoryTest extends FunctionalTestCase
     private function entrySubjects(): array
     {
         return array_map(static fn (MessageIndexEntry $entry): string => $entry->subject, $this->repository->findEntries(MailFilter::all(), 0, 100));
-    }
-
-    private function appendTo(string $subject, string $to): void
-    {
-        $raw = "From: s@example.org\nTo: {$to}\nSubject: {$subject}\nMessage-ID: <".bin2hex(random_bytes(4))."@example.org>\n\nbody\n";
-        $this->writer->append('s@example.org', new DateTimeImmutable('2026-10-27 10:00:00'), $raw);
     }
 
     private function append(string $subject): void

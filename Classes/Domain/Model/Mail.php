@@ -26,7 +26,6 @@ final readonly class Mail
      * @param list<Address>               $to
      * @param list<Address>               $cc
      * @param list<Address>               $bcc
-     * @param list<Address>               $replyTo
      * @param list<Attachment>            $attachments
      * @param array<string, list<string>> $headers
      * @param list<MailLink>              $links
@@ -40,12 +39,10 @@ final readonly class Mail
         public array $to,
         public array $cc,
         public array $bcc,
-        public array $replyTo,
         public string $text,
         public string $html,
         public array $attachments,
         public array $headers,
-        public int $size,
         public string $source,
         public array $links,
     ) {}

@@ -69,7 +69,7 @@ final readonly class MailChecker
      */
     private function htmlSize(Mail $mail): array
     {
-        return strlen($mail->html) > self::GMAIL_CLIP_BYTES ? [new Finding('html_size', Severity::Warning, 'check.html_size')] : [];
+        return strlen($mail->html) > self::GMAIL_CLIP_BYTES ? [new Finding(Severity::Warning, 'check.html_size')] : [];
     }
 
     /**
@@ -77,7 +77,7 @@ final readonly class MailChecker
      */
     private function missingText(Mail $mail): array
     {
-        return '' === trim($mail->text) ? [new Finding('missing_text', Severity::Warning, 'check.missing_text')] : [];
+        return '' === trim($mail->text) ? [new Finding(Severity::Warning, 'check.missing_text')] : [];
     }
 
     /**
@@ -108,7 +108,7 @@ final readonly class MailChecker
             }
         }
 
-        return [new Finding('from_not_site_domain', Severity::Warning, 'check.from_not_site_domain', '', [$domain])];
+        return [new Finding(Severity::Warning, 'check.from_not_site_domain', '', [$domain])];
     }
 
     /**
@@ -131,7 +131,7 @@ final readonly class MailChecker
             return [];
         }
 
-        return [new Finding('missing_lang', Severity::Info, 'check.missing_lang')];
+        return [new Finding(Severity::Info, 'check.missing_lang')];
     }
 
     /**
@@ -149,8 +149,8 @@ final readonly class MailChecker
 
         return [match (true) {
             0 === $tracking => $this->counted('remote_image', Severity::Info, $total, $excerpt),
-            1 === $total => new Finding('remote_image', Severity::Info, 'check.remote_image.one.tracking', $excerpt),
-            default => new Finding('remote_image', Severity::Info, 'check.remote_image.other.tracking_'.(1 === $tracking ? 'one' : 'other'), $excerpt, 1 === $tracking ? [$total] : [$total, $tracking]),
+            1 === $total => new Finding(Severity::Info, 'check.remote_image.one.tracking', $excerpt),
+            default => new Finding(Severity::Info, 'check.remote_image.other.tracking_'.(1 === $tracking ? 'one' : 'other'), $excerpt, 1 === $tracking ? [$total] : [$total, $tracking]),
         }];
     }
 
@@ -163,7 +163,7 @@ final readonly class MailChecker
         foreach (self::DANGEROUS_TAGS as $tag) {
             $element = $this->elements($document, $tag)[0] ?? null;
             if (null !== $element) {
-                $findings[] = new Finding('script_or_form', Severity::Error, 'check.script_or_form.'.$tag, $this->openingTag($element));
+                $findings[] = new Finding(Severity::Error, 'check.script_or_form.'.$tag, $this->openingTag($element));
             }
         }
 
@@ -187,7 +187,7 @@ final readonly class MailChecker
 
     private function counted(string $rule, Severity $severity, int $count, string $excerpt): Finding
     {
-        return new Finding($rule, $severity, 'check.'.$rule.(1 === $count ? '.one' : '.other'), $this->excerpt($excerpt), 1 === $count ? [] : [$count]);
+        return new Finding($severity, 'check.'.$rule.(1 === $count ? '.one' : '.other'), $this->excerpt($excerpt), 1 === $count ? [] : [$count]);
     }
 
     /**

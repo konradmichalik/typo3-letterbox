@@ -167,11 +167,6 @@ final readonly class MailRepository
         return [] !== $this->expired($maxMessages, $maxAgeDays, $now);
     }
 
-    public function latest(MailFilter $filter): ?Mail
-    {
-        return $this->find($filter, 0, 1)[0] ?? null;
-    }
-
     public function clear(): void
     {
         $this->writer->truncate();
