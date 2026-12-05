@@ -80,7 +80,7 @@ final readonly class Mailbox
     {
         $handle = $this->isReadable() ? fopen($this->path, 'r') : false;
         if (false === $handle) {
-            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 2941090058);
+            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 1796463070);
         }
 
         try {

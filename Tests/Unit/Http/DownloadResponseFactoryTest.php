@@ -58,7 +58,7 @@ final class DownloadResponseFactoryTest extends TestCase
     #[Test]
     public function sourceIsCrlfEmlDownload(): void
     {
-        $mail = new Mail('abc123', '<m@x>', 's', null, null, [], [], [], [], '', '', [], [], 0, "Subject: x\n\nbody\n", []);
+        $mail = new Mail('abc123', '<m@x>', 's', null, null, [], [], [], '', '', [], [], "Subject: x\n\nbody\n", []);
 
         $r = $this->factory()->source($mail);
 

@@ -50,7 +50,7 @@ final class MailJsonTest extends TestCase
     #[Test]
     public function summaryWithoutDateAndSenderUsesNull(): void
     {
-        $summary = (new MailJson())->summary(new Mail('id', '', '', null, null, [], [], [], [], '', '', [], [], 0, '', []));
+        $summary = (new MailJson())->summary(new Mail('id', '', '', null, null, [], [], [], '', '', [], [], '', []));
 
         self::assertNull($summary['date']);
         self::assertNull($summary['from']);
@@ -73,7 +73,7 @@ final class MailJsonTest extends TestCase
     #[Test]
     public function emptyHeadersEncodeAsObject(): void
     {
-        $detail = (new MailJson())->detail(new Mail('id', '', '', null, null, [], [], [], [], '', '', [], [], 0, '', []));
+        $detail = (new MailJson())->detail(new Mail('id', '', '', null, null, [], [], [], '', '', [], [], '', []));
 
         self::assertStringContainsString('"headers":{}', json_encode($detail, \JSON_THROW_ON_ERROR));
     }
@@ -89,12 +89,10 @@ final class MailJsonTest extends TestCase
             [new Address('anna@example.org', 'Anna Example')],
             [new Address('team@example.org')],
             [new Address('hidden@example.org')],
-            [],
             'Hello Anna',
             '<p>Hello Anna</p>',
             [new Attachment(0, 'terms.pdf', '', 'application/pdf', 7, '%PDF-1.')],
             ['subject' => ['Reset your password']],
-            100,
             'raw source',
             [
                 new MailLink('https://www.example.org/login?tx_felogin_login%5Bhash%5D=abc', true),

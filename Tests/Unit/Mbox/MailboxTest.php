@@ -212,7 +212,7 @@ final class MailboxTest extends TestCase
 
         try {
             $this->lock()->run(static function (): never {
-                throw new RuntimeException('boom', 3086341176);
+                throw new RuntimeException('boom', 1796463082);
             });
         } finally {
             self::assertSame(1, $this->released);

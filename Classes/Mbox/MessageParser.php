@@ -60,12 +60,10 @@ final readonly class MessageParser
             $this->addresses($message, 'To'),
             $this->addresses($message, 'Cc'),
             $this->addresses($message, 'Bcc'),
-            $this->addresses($message, 'Reply-To'),
             $text,
             $html,
             $this->attachments($message),
             $this->headers($message),
-            strlen($raw),
             $raw,
             $this->linksIn($text, $html),
         );

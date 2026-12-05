@@ -27,7 +27,6 @@ final readonly class Finding
      * @param list<int|string> $arguments
      */
     public function __construct(
-        public string $rule,
         public Severity $severity,
         public string $message,
         public string $excerpt = '',

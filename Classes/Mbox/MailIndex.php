@@ -257,7 +257,7 @@ final class MailIndex
             return null;
         }
         if (!is_array($row) || !is_string($row[0] ?? null) || !is_string($row[1] ?? null)) {
-            throw new UnexpectedValueException('Invalid date in the mail index.', 4180227591);
+            throw new UnexpectedValueException('Invalid date in the mail index.', 1796463068);
         }
 
         return new DateTimeImmutable($row[0], new DateTimeZone($row[1]));
@@ -269,7 +269,7 @@ final class MailIndex
     private static function addressesFromRow(mixed $row): array
     {
         if (!is_array($row)) {
-            throw new UnexpectedValueException('Invalid addresses in the mail index.', 9310776254);
+            throw new UnexpectedValueException('Invalid addresses in the mail index.', 1796463069);
         }
 
         return array_values(array_map(static fn (mixed $pair): Address => is_array($pair) ? new Address($pair[0], $pair[1]) : throw new UnexpectedValueException('Invalid address in the mail index.', 2093317548), $row));

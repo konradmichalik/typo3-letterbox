@@ -43,7 +43,7 @@ final readonly class MailboxWriter
             $entry = $this->terminator().$message;
             $handle = $this->isWritable() ? fopen($this->path, 'a') : false;
             if (false === $handle) {
-                throw new RuntimeException(sprintf('Cannot open mailbox "%s" for writing.', $this->path), 9787691864);
+                throw new RuntimeException(sprintf('Cannot open mailbox "%s" for writing.', $this->path), 1796463071);
             }
 
             try {
@@ -55,7 +55,7 @@ final readonly class MailboxWriter
             }
 
             if (strlen($entry) !== $written) {
-                throw new RuntimeException(sprintf('Cannot write to mailbox "%s".', $this->path), 8094390312);
+                throw new RuntimeException(sprintf('Cannot write to mailbox "%s".', $this->path), 1796463072);
             }
 
             GeneralUtility::fixPermissions($this->path);
@@ -95,7 +95,7 @@ final readonly class MailboxWriter
 
             if (!rename($temp, $this->path)) {
                 unlink($temp);
-                throw new RuntimeException(sprintf('Cannot replace mailbox "%s".', $this->path), 3176849210);
+                throw new RuntimeException(sprintf('Cannot replace mailbox "%s".', $this->path), 1796463073);
             }
 
             GeneralUtility::fixPermissions($this->path);
@@ -112,7 +112,7 @@ final readonly class MailboxWriter
         $this->lock->run(function (): void {
             $handle = $this->isWritable() ? fopen($this->path, 'w') : false;
             if (false === $handle) {
-                throw new RuntimeException(sprintf('Cannot open mailbox "%s" for writing.', $this->path), 8293706140);
+                throw new RuntimeException(sprintf('Cannot open mailbox "%s" for writing.', $this->path), 1796463074);
             }
             fclose($handle);
             clearstatcache(true, $this->path);
@@ -138,7 +138,7 @@ final readonly class MailboxWriter
 
         $handle = is_readable($this->path) ? fopen($this->path, 'r') : false;
         if (false === $handle) {
-            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 4417290635);
+            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 1796463075);
         }
 
         fseek($handle, max(0, $size - 2));
@@ -161,12 +161,12 @@ final readonly class MailboxWriter
 
         $source = is_readable($this->path) ? fopen($this->path, 'r') : false;
         if (false === $source) {
-            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 8800415279);
+            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 1796463076);
         }
         $target = $this->canCreate($temp) ? fopen($temp, 'w') : false;
         if (false === $target) {
             fclose($source);
-            throw new RuntimeException(sprintf('Cannot write temporary file for mailbox "%s".', $this->path), 2593671261);
+            throw new RuntimeException(sprintf('Cannot write temporary file for mailbox "%s".', $this->path), 1796463077);
         }
 
         try {
@@ -178,7 +178,7 @@ final readonly class MailboxWriter
                 }
                 $copied = 0 === fseek($source, $offset) ? stream_copy_to_stream($source, $target, $length) : false;
                 if ($copied !== $length) {
-                    throw new RuntimeException(sprintf('Cannot copy %d bytes at offset %d of mailbox "%s".', $length, $offset, $this->path), 5290174836);
+                    throw new RuntimeException(sprintf('Cannot copy %d bytes at offset %d of mailbox "%s".', $length, $offset, $this->path), 1796463078);
                 }
             };
 
@@ -191,7 +191,7 @@ final readonly class MailboxWriter
         } finally {
             fclose($source);
             if (!fclose($target)) {
-                throw new RuntimeException(sprintf('Cannot write temporary file for mailbox "%s".', $this->path), 6402518838);
+                throw new RuntimeException(sprintf('Cannot write temporary file for mailbox "%s".', $this->path), 1796463079);
             }
         }
     }
@@ -204,14 +204,14 @@ final readonly class MailboxWriter
         $size = (int) filesize($this->path);
         $handle = is_readable($this->path) ? fopen($this->path, 'r') : false;
         if (false === $handle) {
-            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 8800415279);
+            throw new RuntimeException(sprintf('Cannot open mailbox "%s" for reading.', $this->path), 1796463080);
         }
 
         try {
             foreach ($spans as $span) {
                 $line = 0 === fseek($handle, $span->offset) ? fgets($handle) : false;
                 if ($span->length < 0 || $span->offset + $span->length > $size || false === $line || !$this->format->isSeparator($line)) {
-                    throw new RuntimeException(sprintf('Span at offset %d is stale for mailbox "%s".', $span->offset, $this->path), 7120936482);
+                    throw new RuntimeException(sprintf('Span at offset %d is stale for mailbox "%s".', $span->offset, $this->path), 1796463081);
                 }
             }
         } finally {

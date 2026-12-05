@@ -71,6 +71,8 @@ final readonly class MailRepository
     }
 
     /**
+     * @api
+     *
      * @return list<Mail>
      */
     public function find(MailFilter $filter, int $offset, int $limit): array
@@ -165,11 +167,6 @@ final readonly class MailRepository
     public function needsPruning(int $maxMessages, int $maxAgeDays, DateTimeImmutable $now): bool
     {
         return [] !== $this->expired($maxMessages, $maxAgeDays, $now);
-    }
-
-    public function latest(MailFilter $filter): ?Mail
-    {
-        return $this->find($filter, 0, 1)[0] ?? null;
     }
 
     public function clear(): void
