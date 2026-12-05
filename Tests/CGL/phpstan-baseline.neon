@@ -85,24 +85,6 @@ parameters:
 			path: ../../Classes/Mbox/AttachmentCounter.php
 
 		-
-			message: '#^Exception code 4180227591 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailIndex.php
-
-		-
-			message: '#^Exception code 9310776254 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailIndex.php
-
-		-
-			message: '#^Exception code 2941090058 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/Mailbox.php
-
-		-
 			message: '#^Class cognitive complexity is 50, keep it under 40$#'
 			identifier: complexity.classLike
 			count: 1
@@ -117,72 +99,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "KonradMichalik\\Typo3Letterbox\\Mbox\\MailboxWriter\:\:writeWithout\(\)" is 12, keep it under 10$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 2593671261 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 3176849210 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 4417290635 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 5290174836 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 6402518838 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 7120936482 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 8094390312 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 8293706140 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 8800415279 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 2
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 8800415279 is thrown in more than one place\.$#'
-			identifier: exceptionCode.duplicate
-			count: 2
-			path: ../../Classes/Mbox/MailboxWriter.php
-
-		-
-			message: '#^Exception code 9787691864 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
 			count: 1
 			path: ../../Classes/Mbox/MailboxWriter.php
 
@@ -257,12 +173,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 3
 			path: ../Unit/Html/MailHtmlDocumentTest.php
-
-		-
-			message: '#^Exception code 3086341176 is outside the range 1000000000 to 2147483647\.$#'
-			identifier: exceptionCode.outOfRange
-			count: 1
-			path: ../Unit/Mbox/MailboxTest.php
 
 		# Used only by tests since the dead code detector ignores test usages (template 0.2.1). Follow-up: mark as @api or remove.
 		-
