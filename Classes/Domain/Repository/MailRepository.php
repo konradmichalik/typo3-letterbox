@@ -71,6 +71,8 @@ final readonly class MailRepository
     }
 
     /**
+     * @api
+     *
      * @return list<Mail>
      */
     public function find(MailFilter $filter, int $offset, int $limit): array

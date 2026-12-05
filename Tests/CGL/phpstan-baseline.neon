@@ -173,10 +173,3 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 3
 			path: ../Unit/Html/MailHtmlDocumentTest.php
-
-		# Used only by tests since the dead code detector ignores test usages (template 0.2.1). Follow-up: mark as @api or remove.
-		-
-			message: '#^Unused KonradMichalik\\Typo3Letterbox\\Domain\\Repository\\MailRepository\:\:find \(all usages excluded by tests excluder\)$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: ../../Classes/Domain/Repository/MailRepository.php
