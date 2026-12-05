@@ -43,6 +43,7 @@ parameters:
 	ignoreErrors:
 		-
 			# Finding::$message, $excerpt and $arguments are read in Fluid (Resources/Private/Partials/MailDetail.html), which the dead code detector does not analyse.
+			message: '#^Property KonradMichalik\\Typo3Letterbox\\Check\\Finding\:\:\$(message|excerpt|arguments) is never read#'
 			identifier: shipmonk.deadProperty.neverRead
 			path: ../../Classes/Check/Finding.php
 		-
