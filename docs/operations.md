@@ -135,7 +135,7 @@ Flags are read from the raw command line, because TYPO3 would drop everything af
 
 Other sendmail flags (`-o...`, `-F name`, `-b...`, long options and unknown ones) are accepted and ignored, flags can be combined (`-ti`), and a later `--` ends the options. Without the leading `--`, Symfony's own options apply to the same command line: `-v` makes the output verbose, and `-q`, `-h`, `-V` and `-n` are read by the console application, not ignored. PHP's `mail()` does not pass them, other senders may.
 
-Bcc recipients go into the `X-Letterbox-Envelope-To` header and the `Bcc` header itself is removed from the stored copy, as for caught mails. The message is limited to 25 MiB.
+Bcc recipients go into the `X-Letterbox-Envelope-To` header and the `Bcc` header itself is removed from the stored copy, as for caught mails. A message without a `Message-ID` header gets one, as an MTA would add it, so identical messages are stored as separate mails. The message is limited to 25 MiB.
 
 | Exit code | Meaning |
 |-----------|---------|
