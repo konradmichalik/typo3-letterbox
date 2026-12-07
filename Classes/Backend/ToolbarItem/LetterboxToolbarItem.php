@@ -68,8 +68,16 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
 
     public function checkAccess(): bool
     {
+        return '0' !== $this->extensionSettings->get('showToolbarItem', '1') && self::canReadState();
+    }
+
+    /**
+     * Admins see the state of an active Letterbox, also when the toolbar item is hidden and only the module asks.
+     */
+    public static function canReadState(): bool
+    {
         $user = $GLOBALS['BE_USER'] ?? null;
-        if (!$user instanceof BackendUserAuthentication || !$user->isAdmin() || '0' === $this->extensionSettings->get('showToolbarItem', '1')) {
+        if (!$user instanceof BackendUserAuthentication || !$user->isAdmin()) {
             return false;
         }
 
@@ -77,6 +85,21 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
 
         // Invalid settings keep the item: it is where the admin learns that Letterbox is not working.
         return LetterboxTransport::isSelectedIn(is_array($mail) ? $mail : []);
+    }
+
+    /**
+     * @return array{unread: int, total: int, newest: ?string}
+     */
+    public function summary(): array
+    {
+        $variables = $this->variables();
+        $mails = $variables['mails'];
+
+        return [
+            'unread' => (int) $variables['count'],
+            'total' => (int) $variables['total'],
+            'newest' => is_array($mails) && isset($mails[0]['id']) ? (string) $mails[0]['id'] : null,
+        ];
     }
 
     public function getItem(): string
@@ -181,7 +204,7 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
     /**
      * @param array<string, int> $read
      *
-     * @return list<array{subject: string, time: ?DateTimeImmutable, url: string, unread: bool}>
+     * @return list<array{id: string, subject: string, time: ?DateTimeImmutable, url: string, unread: bool}>
      */
     private function latestMails(bool $withLinks, array $read): array
     {
@@ -189,6 +212,7 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
         $mails = [];
         foreach ($this->mailRepository->findEntries(MailFilter::all(), 0, self::LATEST_MAILS) as $entry) {
             $mails[] = [
+                'id' => $entry->id,
                 'subject' => $entry->subject,
                 'time' => $entry->received?->setTimezone($timezone),
                 'unread' => !isset($read[$entry->id]),
