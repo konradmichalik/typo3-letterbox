@@ -31,12 +31,6 @@ parameters:
 			path: ../../Classes/Controller/InboxController.php
 
 		-
-			message: '#^Class cognitive complexity is 42, keep it under 40$#'
-			identifier: complexity.classLike
-			count: 1
-			path: ../../Classes/Domain/Repository/MailRepository.php
-
-		-
 			message: '#^Class cognitive complexity is 41, keep it under 40$#'
 			identifier: complexity.classLike
 			count: 1

@@ -994,6 +994,16 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function detailShowsTheAttachmentSize(): void
+    {
+        $this->append('Sized');
+
+        $body = (string) $this->controller()->showAction($this->request('system_letterbox.show', ['id' => $this->firstId()]))->getBody();
+
+        self::assertStringContainsString('text/plain · 8 B</div>', $body);
+    }
+
+    #[Test]
     public function selectedMailOutsideFilterStillOpens(): void
     {
         $this->appendRaw("From: s@example.org\nTo: r@example.org\nSubject: No attachment here\n\nbody\n");

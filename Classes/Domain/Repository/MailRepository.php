@@ -103,13 +103,9 @@ final readonly class MailRepository
      */
     public function links(MessageIndexEntry $entry): array
     {
-        try {
-            $raw = $this->mailbox->read($entry->span);
-        } catch (RuntimeException) {
-            return [];
-        }
+        $raw = $this->currentRaw($entry);
 
-        return MessageParser::idOf($raw) === $entry->id ? $this->parser->links($raw) : [];
+        return null === $raw ? [] : $this->parser->links($raw);
     }
 
     /**
@@ -125,6 +121,16 @@ final readonly class MailRepository
         $entry = $this->entryById($id);
 
         return null === $entry ? null : $this->load($entry);
+    }
+
+    /**
+     * The stored message without a MIME parse. Null when the file changed after the index was read.
+     */
+    public function source(string $id): ?string
+    {
+        $entry = $this->entryById($id);
+
+        return null === $entry ? null : $this->currentRaw($entry);
     }
 
     public function attachment(string $id, int $index): ?Attachment
@@ -201,13 +207,8 @@ final readonly class MailRepository
 
     private function entryById(string $id): ?MessageIndexEntry
     {
-        foreach ($this->index->entries() as $entry) {
-            if ($entry->id === $id) {
-                return $entry;
-            }
-        }
-
-        return null;
+        // An expression instead of a loop keeps the class within the cognitive complexity limit. The scan stays in memory.
+        return array_values(array_filter($this->index->entries(), static fn (MessageIndexEntry $entry): bool => $entry->id === $id))[0] ?? null;
     }
 
     /**
@@ -249,7 +250,7 @@ final readonly class MailRepository
             $spans,
             function () use ($entries): bool {
                 foreach ($entries as $entry) {
-                    if (!$this->isCurrent($entry)) {
+                    if (null === $this->currentRaw($entry)) {
                         return false;
                     }
                 }
@@ -264,22 +265,26 @@ final readonly class MailRepository
 
     private function load(MessageIndexEntry $entry): ?Mail
     {
+        $raw = $this->currentRaw($entry);
+
         try {
-            $mail = $this->parser->parse($this->mailbox->read($entry->span));
+            return null === $raw ? null : $this->parser->parse($raw);
+        } catch (RuntimeException) {
+            return null;
+        }
+    }
+
+    /**
+     * The message at the span of the entry, or null when the file changed after the index was read.
+     */
+    private function currentRaw(MessageIndexEntry $entry): ?string
+    {
+        try {
+            $raw = $this->mailbox->read($entry->span);
         } catch (RuntimeException) {
             return null;
         }
 
-        // The file changed after the index was read when the content at the span no longer matches.
-        return $mail->id === $entry->id ? $mail : null;
-    }
-
-    private function isCurrent(MessageIndexEntry $entry): bool
-    {
-        try {
-            return MessageParser::idOf($this->mailbox->read($entry->span)) === $entry->id;
-        } catch (RuntimeException) {
-            return false;
-        }
+        return MessageParser::idOf($raw) === $entry->id ? $raw : null;
     }
 }

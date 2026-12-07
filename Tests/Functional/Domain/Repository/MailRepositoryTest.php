@@ -145,6 +145,32 @@ final class MailRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function sourceIsTheStoredMessage(): void
+    {
+        $this->append('one');
+        $id = $this->repository->findEntries(MailFilter::all(), 0, 1)[0]->id;
+
+        self::assertSame($this->repository->findById($id)?->source, $this->repository->source($id));
+        self::assertNull($this->repository->source('0123456789abcdef0123456789abcdef'));
+    }
+
+    #[Test]
+    public function sourceIsNullWhenTheFileChangedAfterTheIndexWasRead(): void
+    {
+        $this->append('AAAA');
+        $this->writer->append('s@example.org', new DateTimeImmutable('2026-10-27 10:00:00'), "From: s@example.org\nTo: r@example.org\nSubject: later\n\n".str_repeat('x', 70000)."\n");
+        $id = $this->repository->findEntries(MailFilter::all(), 1, 1)[0]->id;
+
+        // Same-length damage outside the fingerprinted tail keeps the index valid, only the content at the span differs.
+        $mtime = (int) filemtime($this->path);
+        file_put_contents($this->path, str_replace('Subject: AAAA', 'Subject: BBBB', (string) file_get_contents($this->path)));
+        touch($this->path, $mtime);
+
+        self::assertSame($id, $this->repository->findEntries(MailFilter::all(), 1, 1)[0]->id);
+        self::assertNull($this->repository->source($id));
+    }
+
+    #[Test]
     public function findByIdReturnsNullForUnknownId(): void
     {
         $this->append('one');

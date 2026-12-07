@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Http;
 
-use KonradMichalik\Typo3Letterbox\Domain\Model\{Attachment, Mail};
+use KonradMichalik\Typo3Letterbox\Domain\Model\Attachment;
 use KonradMichalik\Typo3Letterbox\Mbox\MboxFormat;
 use Psr\Http\Message\{ResponseFactoryInterface, ResponseInterface, StreamFactoryInterface};
 
@@ -32,9 +32,9 @@ final readonly class DownloadResponseFactory
         private MboxFormat $mboxFormat,
     ) {}
 
-    public function source(Mail $mail): ResponseInterface
+    public function source(string $id, string $source): ResponseInterface
     {
-        return $this->download($mail->id.'.eml', $this->mboxFormat->toCrlf($mail->source));
+        return $this->download($id.'.eml', $this->mboxFormat->toCrlf($source));
     }
 
     public function attachment(Attachment $attachment): ResponseInterface

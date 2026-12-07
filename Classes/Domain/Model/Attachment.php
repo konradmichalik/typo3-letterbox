@@ -23,6 +23,7 @@ use Closure;
 final readonly class Attachment
 {
     /**
+     * @param int|(Closure(): int)       $size    a closure decodes the part only when the size is asked for
      * @param string|(Closure(): string) $content a closure decodes the part only when the content is asked for
      */
     public function __construct(
@@ -30,9 +31,17 @@ final readonly class Attachment
         public string $filename,
         public string $contentId,
         public string $mimeType,
-        public int $size,
+        private int|Closure $size,
         private string|Closure $content,
     ) {}
+
+    /**
+     * A getter, so `{attachment.size}` in Fluid keeps working.
+     */
+    public function getSize(): int
+    {
+        return $this->size instanceof Closure ? ($this->size)() : $this->size;
+    }
 
     public function content(): string
     {

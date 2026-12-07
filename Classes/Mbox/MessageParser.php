@@ -176,7 +176,7 @@ final readonly class MessageParser
                 $part->getFilename() ?? '',
                 trim($part->getContentId() ?? '', '<>'),
                 $part->getContentType(),
-                self::decodedSize($part),
+                static fn (): int => self::decodedSize($part),
                 static fn (): string => $part->getBinaryContentStream()?->getContents() ?? '',
             );
         }

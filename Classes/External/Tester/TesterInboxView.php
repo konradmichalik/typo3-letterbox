@@ -222,7 +222,7 @@ final readonly class TesterInboxView
     {
         return [
             'name' => '' !== $attachment->filename ? $attachment->filename : 'attachment.bin',
-            'meta' => $attachment->mimeType.' · '.GeneralUtility::formatSize($attachment->size, ' B| KB| MB| GB'),
+            'meta' => $attachment->mimeType.' · '.GeneralUtility::formatSize($attachment->getSize(), ' B| KB| MB| GB'),
             'url' => $detailUrl.'/attachments/'.$attachment->index,
         ];
     }
