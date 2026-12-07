@@ -28,7 +28,6 @@ final class InboxStampTest extends TestCase
 
     protected function setUp(): void
     {
-        parent::setUp();
         $this->path = sys_get_temp_dir().'/letterbox-stamp-'.bin2hex(random_bytes(4)).'.mbox';
     }
 
@@ -37,7 +36,6 @@ final class InboxStampTest extends TestCase
         if (is_file($this->path)) {
             unlink($this->path);
         }
-        parent::tearDown();
     }
 
     #[Test]
