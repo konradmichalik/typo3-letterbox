@@ -91,12 +91,13 @@ final class ReceiveCommand extends Command
         $mail = $arguments->recipientsFromHeaders || null === $arguments->sender ? $this->parse($raw) : null;
         $recipients = self::recipients($arguments, $mail);
         $sender = $arguments->sender ?? $mail->from->address ?? '';
+        $sender = self::isPlainAddress($sender) ? $sender : '';
 
         try {
             (new MailboxWriter($path, new MboxFormat(), $this->lock))->append(
-                self::isPlainAddress($sender) ? $sender : '',
+                $sender,
                 new DateTimeImmutable(),
-                MessageParser::ENVELOPE_HEADER.': '.implode(', ', $recipients)."\n".self::withoutBcc($raw),
+                MessageParser::ENVELOPE_HEADER.': '.implode(', ', $recipients)."\n".self::withMessageId(self::withoutBcc($raw)),
             );
         } catch (Throwable $e) {
             throw new RuntimeException($e->getMessage(), 1761700003, $e);
@@ -209,9 +210,28 @@ final class ReceiveCommand extends Command
      */
     private static function withoutBcc(string $raw): string
     {
-        $headerEnd = 1 === preg_match('/\r?\n(?=\r?\n)/', $raw, $match, \PREG_OFFSET_CAPTURE) ? $match[0][1] + strlen($match[0][0]) : strlen($raw);
+        $headerEnd = self::headerEnd($raw);
         $headers = substr($raw, 0, $headerEnd);
 
         return (preg_replace('/^Bcc:.*(?:\r?\n[ \t].*)*(?:\r?\n|$)/im', '', $headers) ?? $headers).substr($raw, $headerEnd);
+    }
+
+    /**
+     * Adds a Message-ID as an MTA would. PHP mail() sends none, and the mail id is a hash of the stored message,
+     * so two identical messages would otherwise share one id.
+     */
+    private static function withMessageId(string $raw): string
+    {
+        // A value may follow on a folded line. An empty header does not count, it would not make the message unique.
+        if (1 === preg_match('/^Message-ID:(?:[ \t]|\r?\n[ \t])*\S/im', substr($raw, 0, self::headerEnd($raw)))) {
+            return $raw;
+        }
+
+        return 'Message-ID: <'.bin2hex(random_bytes(16))."@localhost>\n".$raw;
+    }
+
+    private static function headerEnd(string $raw): int
+    {
+        return 1 === preg_match('/\r?\n(?=\r?\n)/', $raw, $match, \PREG_OFFSET_CAPTURE) ? $match[0][1] + strlen($match[0][0]) : strlen($raw);
     }
 }

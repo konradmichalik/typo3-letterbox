@@ -52,7 +52,7 @@ final class ReceiveCommandTest extends MailboxCommandTestCase
         self::assertSame('', $tester->getDisplay());
         $mbox = (string) file_get_contents($this->path);
         self::assertStringStartsWith('From bounce@example.org ', $mbox);
-        self::assertStringContainsString("\nX-Letterbox-Envelope-To: Anna@example.org\nFrom: Shop <shop@example.org>\n", $mbox);
+        self::assertMatchesRegularExpression('/\nX-Letterbox-Envelope-To: Anna@example\.org\nMessage-ID: <[0-9a-f]{32}@localhost>\nFrom: Shop <shop@example\.org>\n/', $mbox);
         self::assertStringNotContainsString("\r", $mbox);
         $mail = $this->get(MailRepository::class)->findById($this->firstId());
         self::assertNotNull($mail);
@@ -81,6 +81,43 @@ final class ReceiveCommandTest extends MailboxCommandTestCase
         self::assertDoesNotMatchRegularExpression('/^bcc:/im', strstr($mbox, "\n\n", true) ?: '');
         self::assertStringNotContainsString('eve@example.org,', $mbox);
         self::assertStringContainsString("Subject: Hidden copy\n\nBcc: stays in the body", $mbox);
+    }
+
+    #[Test]
+    public function identicalMessagesWithoutMessageIdGetDistinctIds(): void
+    {
+        $this->receive(['anna@example.org'], self::MESSAGE);
+        $this->receive(['anna@example.org'], self::MESSAGE);
+
+        $entries = $this->get(MailRepository::class)->findEntries(MailFilter::all(), 0, 10);
+        self::assertCount(2, $entries);
+        self::assertNotSame($entries[0]->id, $entries[1]->id);
+    }
+
+    #[Test]
+    public function existingMessageIdIsKept(): void
+    {
+        $this->receive(['anna@example.org'], "From: shop@example.org\nmessage-id: <given@example.org>\nSubject: Receipt\n\nMessage-ID: in the body\n");
+
+        $mbox = (string) file_get_contents($this->path);
+        self::assertSame(1, preg_match_all('/^message-id:/im', strstr($mbox, "\n\n", true) ?: ''));
+        self::assertStringContainsString("\nmessage-id: <given@example.org>\n", $mbox);
+    }
+
+    #[Test]
+    public function foldedMessageIdIsKept(): void
+    {
+        $this->receive(['anna@example.org'], "From: shop@example.org\nMessage-ID:\n <given@example.org>\nSubject: Receipt\n\nbody\n");
+
+        self::assertSame(1, preg_match_all('/^Message-ID:/im', (string) file_get_contents($this->path)));
+    }
+
+    #[Test]
+    public function emptyMessageIdGetsAGeneratedOne(): void
+    {
+        $this->receive(['anna@example.org'], "From: shop@example.org\nMessage-ID:\nSubject: Receipt\n\nbody\n");
+
+        self::assertMatchesRegularExpression('/\nMessage-ID: <[0-9a-f]{32}@localhost>\n/', (string) file_get_contents($this->path));
     }
 
     #[Test]
