@@ -161,7 +161,7 @@ Administrators see a Letterbox button in the backend toolbar while mails are bei
 With EXT:reports installed (`composer require typo3/cms-reports`, listed under `suggest`), Admin Tools > Reports > Status has a "Letterbox" section. It names the transport, that every mail is caught, the mbox file, the retention limits and whether external access is on. When another transport is configured it only says that Letterbox is not the mail transport. After a [takeover](configuration.md#switch) the transport line is Info and says "Letterbox took over the mail transport" with the source and the original transport, without credentials.
 
 * Error: the mail settings are invalid, the mbox file is inside the web root.
-* Warning: Letterbox catches in any `Production` context, an mbox file or directory that is not writable, no mbox file configured.
+* Warning: Letterbox catches in any `Production` context, an mbox file or directory that is not writable, no mbox file configured. The `letterbox/` directory of the default mailbox may be missing before the first mail, it is created then, so only a var path that is not writable warns.
 * Info: external access on. It is never on in root `Production`.
 * Notice: the mbox file is in the TYPO3 var path below the web root (classic mode). The message names the directory a web server other than Apache has to deny, see [`transport_mbox_file`](configuration.md#transport).
 * OK: the rest, including "Keeps all mails" when both retention limits are `0`.

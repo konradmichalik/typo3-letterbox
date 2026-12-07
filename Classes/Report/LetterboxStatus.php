@@ -75,7 +75,7 @@ final readonly class LetterboxStatus implements StatusProviderInterface
         }
 
         $statuses['catching'] = $this->catching($context);
-        $statuses['file'] = $this->file($settings);
+        $statuses['file'] = $this->file($settings, $mail);
         $statuses['retention'] = $this->retention();
         $statuses['external'] = $this->external();
 
@@ -119,7 +119,10 @@ final readonly class LetterboxStatus implements StatusProviderInterface
             : new Status($title, $value, $this->escape($this->translate('status.catching.message')));
     }
 
-    private function file(LetterboxSettings $settings): Status
+    /**
+     * @param array<string, mixed> $mail
+     */
+    private function file(LetterboxSettings $settings, array $mail): Status
     {
         $title = $this->translate('status.file.title');
         if (!$this->mailRepository->isConfigured()) {
@@ -135,7 +138,7 @@ final readonly class LetterboxStatus implements StatusProviderInterface
         if ($exists && !is_writable($path)) {
             return new Status($title, '-', sprintf($this->escape($this->translate('status.file.notWritable')), $escapedPath), ContextualFeedbackSeverity::WARNING);
         }
-        if (!$exists && !(is_dir(dirname($path)) && is_writable(dirname($path)))) {
+        if (!$exists && !self::canCreate($path, $mail)) {
             return new Status($title, '-', sprintf($this->escape($this->translate('status.file.directoryNotWritable')), $escapedPath), ContextualFeedbackSeverity::WARNING);
         }
 
@@ -152,6 +155,21 @@ final readonly class LetterboxStatus implements StatusProviderInterface
         }
 
         return new Status($title, $value, sprintf($this->escape($this->translate('status.file.message')), $escapedPath));
+    }
+
+    /**
+     * The takeover creates the directory of its default mailbox with the first mail, so the var path above it has to be writable.
+     *
+     * @param array<string, mixed> $mail
+     */
+    private static function canCreate(string $path, array $mail): bool
+    {
+        $directory = dirname($path);
+        if (is_dir($directory)) {
+            return is_writable($directory);
+        }
+
+        return $path === TransportTakeover::defaultMailbox($mail) && is_writable(dirname($directory));
     }
 
     private function retention(): Status

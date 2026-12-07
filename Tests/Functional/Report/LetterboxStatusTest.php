@@ -168,6 +168,35 @@ final class LetterboxStatusTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function defaultMailboxBeforeTheFirstMailIsNotAWarning(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = TransportTakeover::apply(['transport' => 'sendmail'], true, 'setting', Environment::getVarPath());
+        $directory = dirname(TransportTakeover::defaultMailbox($GLOBALS['TYPO3_CONF_VARS']['MAIL']));
+        self::assertDirectoryDoesNotExist($directory);
+
+        $status = $this->provider()->getStatus()['file'];
+
+        self::assertSame('No mail yet', $status->getValue());
+        self::assertSame(ContextualFeedbackSeverity::NOTICE, $status->getSeverity(), 'the hint to deny the var path shows before the first mail');
+        self::assertStringContainsString('typo3temp/var/', $status->getMessage());
+    }
+
+    #[Test]
+    public function defaultMailboxBelowAnUnwritableVarPathWarns(): void
+    {
+        $varPath = Environment::getVarPath().'/letterbox-test/read-only';
+        GeneralUtility::mkdir_deep($varPath);
+        chmod($varPath, 0o555);
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = TransportTakeover::apply(['transport' => 'sendmail'], true, 'setting', $varPath);
+
+        try {
+            self::assertSame(ContextualFeedbackSeverity::WARNING, $this->provider()->getStatus()['file']->getSeverity());
+        } finally {
+            chmod($varPath, 0o755);
+        }
+    }
+
+    #[Test]
     public function missingDirectoryWarns(): void
     {
         $this->useMailSettings(['transport_mbox_file' => Environment::getVarPath().'/letterbox-test/no-such-dir/status.mbox']);
