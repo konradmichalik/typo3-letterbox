@@ -246,7 +246,7 @@ final readonly class InboxController
         $state = $this->inactiveScreen->moduleState((array) ($GLOBALS['TYPO3_CONF_VARS']['MAIL'] ?? []), $list['total']);
         $view = $this->moduleTemplateFactory->create($request);
         $view->setTitle($this->translate('module.title'));
-        $this->addDocHeaderButtons($view, $request, $state['clearable']);
+        $this->addDocHeaderButtons($view, $state['clearable']);
         $view->assignMultiple($list + $variables + $state + [
             'browse' => $query->browse,
             'stamp' => $stamp,
@@ -289,6 +289,7 @@ final readonly class InboxController
             'hasUnread' => $unread > 0,
             'markAllReadUrl' => $this->mailListView->markAllReadUrl($query),
             'listCollapsed' => $this->readState->isListCollapsed(),
+            'reloadUrl' => (string) $request->getUri(),
         ];
     }
 
@@ -320,10 +321,11 @@ final readonly class InboxController
             'unresolvedContentIds' => $unresolvedContentIds,
             'previewWidth' => $query->width,
             'remote' => $query->remote,
+            'hasRemoteImages' => $this->htmlDocument->hasRemoteImages($mail),
             'view' => $query->view,
             'codeView' => $codeView,
             'textSegments' => TextSegments::split($mail->text),
-            'headersUrl' => $this->mailListView->url($query, ['id' => $mail->id, 'tab' => 'headers']),
+            'headerLinks' => $this->mailListView->headerLinks($query, $mail),
             'defaultTab' => $this->defaultTab($query->tab, $hasHtml, $hasPreview),
             'deleteUrl' => $this->mailListView->deleteUrl($query),
             'token' => $this->token($request),
@@ -371,22 +373,14 @@ final readonly class InboxController
         return $hasPreview ? 'html' : 'text';
     }
 
-    private function addDocHeaderButtons(ModuleTemplate $view, ServerRequestInterface $request, bool $hasMails): void
+    private function addDocHeaderButtons(ModuleTemplate $view, bool $hasMails): void
     {
         $buttonBar = $view->getDocHeaderComponent()->getButtonBar();
 
-        // inbox.js keeps the reload link on the current URL after it switched mails, so the module brings its own
-        // instead of the automatic one TYPO3 v14 adds.
+        // The reload link lives in the list header, so the automatic one TYPO3 v14 adds goes.
         if ($this->typo3Version->getMajorVersion() >= 14) {
             $view->getDocHeaderComponent()->disableAutomaticReloadButton();
         }
-        $reload = GeneralUtility::makeInstance(LinkButton::class)
-            ->setHref((string) $request->getUri())
-            ->setTitle($this->getLanguageService()->sL('LLL:EXT:core/Resources/Private/Language/locallang_core.xlf:labels.reload'))
-            ->setIcon($this->iconFactory->getIcon('actions-refresh', IconSize::SMALL))
-            ->setDataAttributes(['letterbox-reload' => '1']);
-        $buttonBar->addButton($reload, 'right');
-
         $access = GeneralUtility::makeInstance(LinkButton::class)
             ->setHref((string) $this->uriBuilder->buildUriFromRoute(self::MODULE.'.access'))
             ->setTitle($this->translate('inbox.externalAccess'))
@@ -414,7 +408,7 @@ final readonly class InboxController
                 'button-close-text' => $this->translate('inbox.cancel'),
                 'button-ok-text' => $this->translate('inbox.clearAll'),
             ]);
-        $buttonBar->addButton($clear);
+        $buttonBar->addButton($clear, 'right');
     }
 
     private function rejectUnsafeMutation(ServerRequestInterface $request): ?ResponseInterface

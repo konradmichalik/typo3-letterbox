@@ -392,8 +392,8 @@ final class InboxControllerTest extends FunctionalTestCase
     #[Test]
     public function codeViewIsNotCarriedToOtherMails(): void
     {
-        $this->append('One', '<p>One</p>');
-        $this->append('Two', '<p>Two</p>');
+        $this->append('One', '<p><img src="https://example.org/a.png"></p>');
+        $this->append('Two', '<p><img src="https://example.org/a.png"></p>');
 
         $body = $this->show($this->firstId(), ['view' => 'code']);
 
@@ -418,8 +418,8 @@ final class InboxControllerTest extends FunctionalTestCase
     #[Test]
     public function loadRemoteImagesIsPerMessage(): void
     {
-        $this->append('One', '<p>One</p>');
-        $this->append('Two', '<p>Two</p>');
+        $this->append('One', '<p><img src="https://example.org/a.png"></p>');
+        $this->append('Two', '<p><img src="https://example.org/a.png"></p>');
 
         $id = $this->firstId();
         $plain = $this->show($id);
@@ -442,7 +442,7 @@ final class InboxControllerTest extends FunctionalTestCase
     #[Test]
     public function remoteToggleExplainsTheTradeOff(): void
     {
-        $this->append('Remote');
+        $this->append('Remote', '<p><img src="https://example.org/a.png"></p>');
 
         $body = $this->show($this->firstId());
 
@@ -453,9 +453,20 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function noRemoteImagesNoBanner(): void
+    {
+        $this->append('Plain');
+
+        $body = $this->show($this->firstId());
+
+        self::assertStringNotContainsString('Load remote images', $body);
+        self::assertStringNotContainsString('remote images are blocked', $body);
+    }
+
+    #[Test]
     public function remoteModeOffersToBlockAgain(): void
     {
-        $this->append('Remote');
+        $this->append('Remote', '<p><img src="https://example.org/a.png"></p>');
 
         $body = $this->show($this->firstId(), ['remote' => '1']);
 
@@ -581,9 +592,9 @@ final class InboxControllerTest extends FunctionalTestCase
 
         $body = (string) $this->controller()->showAction($this->request('system_letterbox.show', ['id' => $this->firstId()]))->getBody();
 
-        self::assertMatchesRegularExpression('/<dt class="text-variant">From<\/dt>\s*<dd><span class="fw-semibold">Sender<\/span> <span class="text-variant">&lt;s@example.org&gt;<\/span><\/dd>/', $body);
-        self::assertMatchesRegularExpression('/<dt class="text-variant">To<\/dt>\s*<dd>\s*<span class="fw-semibold">Anna<\/span> <span class="text-variant">&lt;a@example.org&gt;<\/span>, b@example.org\s*<\/dd>/', $body);
-        self::assertMatchesRegularExpression('/<dt class="text-variant">Cc<\/dt>\s*<dd>\s*c@example.org\s*<\/dd>/', $body);
+        self::assertMatchesRegularExpression('/<dt class="text-variant">From<\/dt>\s*<dd><a href="[^"]*q=s@example.org[^"]*" class="text-reset" data-letterbox-fragments="list,detail"[^>]*><span class="fw-semibold">Sender<\/span> <span class="text-variant">&lt;s@example.org&gt;<\/span><\/a><\/dd>/', $body);
+        self::assertMatchesRegularExpression('/<dt class="text-variant">To<\/dt>\s*<dd>\s*<a href="[^"]*q=a@example.org[^"]*" class="text-reset" data-letterbox-fragments="list,detail"[^>]*><span class="fw-semibold">Anna<\/span> <span class="text-variant">&lt;a@example.org&gt;<\/span><\/a>, <a href="[^"]*q=b@example.org[^"]*" class="text-reset" data-letterbox-fragments="list,detail"[^>]*>b@example.org<\/a>\s*<\/dd>/', $body);
+        self::assertMatchesRegularExpression('/<dt class="text-variant">Cc<\/dt>\s*<dd>\s*<a href="[^"]*q=c@example.org[^"]*" class="text-reset" data-letterbox-fragments="list,detail"[^>]*>c@example.org<\/a>\s*<\/dd>/', $body);
         self::assertMatchesRegularExpression('/<dt class="text-variant">Date<\/dt>\s*<dd>\s*2026-10-27/', $body);
     }
 
@@ -1011,9 +1022,8 @@ final class InboxControllerTest extends FunctionalTestCase
         for ($i = 1; $i <= 12; ++$i) {
             $this->append("Match {$i}");
         }
-        $this->appendRaw("From: s@example.org\nTo: r@example.org\nSubject: Match plain\n\nbody\n");
 
-        $body = (string) $this->controller()->indexAction($this->request('system_letterbox', ['q' => 'Match', 'filter' => 'attachments', 'page' => '2']))->getBody();
+        $body = (string) $this->controller()->indexAction($this->request('system_letterbox', ['q' => 'Match', 'filter' => 'unread', 'page' => '2']))->getBody();
 
         preg_match_all('/class="page-link" href="([^"]+)"/', $body, $pageLinks);
         preg_match_all('/href="([^"]+)" class="letterbox-row/', $body, $rowLinks);
@@ -1021,12 +1031,11 @@ final class InboxControllerTest extends FunctionalTestCase
         self::assertCount(2, $rowLinks[1]);
         foreach ([...$pageLinks[1], ...$rowLinks[1]] as $href) {
             self::assertStringContainsString('q=Match', $href);
-            self::assertStringContainsString('filter=attachments', $href);
+            self::assertStringContainsString('filter=unread', $href);
         }
         foreach ($rowLinks[1] as $href) {
             self::assertStringContainsString('page=2', $href);
         }
-        self::assertStringNotContainsString('Match plain', $body);
     }
 
     #[Test]
@@ -1046,7 +1055,7 @@ final class InboxControllerTest extends FunctionalTestCase
         $id = $this->firstId();
         $this->append('With attachment');
 
-        $response = $this->controller()->showAction($this->request('system_letterbox.show', ['id' => $id, 'filter' => 'attachments', 'q' => 'With']));
+        $response = $this->controller()->showAction($this->request('system_letterbox.show', ['id' => $id, 'filter' => 'unread', 'q' => 'With']));
 
         self::assertSame(200, $response->getStatusCode());
         $body = (string) $response->getBody();
@@ -1105,7 +1114,7 @@ final class InboxControllerTest extends FunctionalTestCase
 
         $body = $this->show($this->firstId(), ['tab' => 'links']);
 
-        self::assertStringContainsString('Links (2)', (string) preg_replace('/\s+/', ' ', strip_tags($body)));
+        self::assertStringContainsString('Links 2', (string) preg_replace('/\s+/', ' ', strip_tags($body)));
         self::assertSame(1, substr_count($body, 'Password reset'));
         self::assertStringContainsString('aria-label="Copy reset link"', $body);
         self::assertStringContainsString('aria-label="Copy link"', $body);
@@ -1133,7 +1142,7 @@ final class InboxControllerTest extends FunctionalTestCase
 
         $body = $this->show($this->firstId(), ['tab' => 'attachments']);
 
-        self::assertStringContainsString('Attachments (1)', (string) preg_replace('/\s+/', ' ', strip_tags($body)));
+        self::assertStringContainsString('Attachments 1', (string) preg_replace('/\s+/', ' ', strip_tags($body)));
         self::assertMatchesRegularExpression('/<a [^>]*href="[^"]*index=0[^"]*"[^>]*aria-label="Download a\.txt"/', $body);
         self::assertDoesNotMatchRegularExpression('/<\/dl>\s*<div class="mb-3">/', $body);
     }
@@ -1167,9 +1176,9 @@ final class InboxControllerTest extends FunctionalTestCase
         $body = $this->show($this->firstId());
 
         preg_match_all('/<button[^>]*role="tab"[^>]*>(.*?)<\/button>/s', $body, $labels);
-        $labels = array_map(static fn (string $label): string => trim((string) preg_replace('/\s+/', ' ', $label)), $labels[1]);
-        self::assertContains('Checks (3)', $labels);
-        self::assertSame('Links (0)', $labels[(int) array_search('Checks (3)', $labels, true) - 1]);
+        $labels = array_map(static fn (string $label): string => trim((string) preg_replace('/\s+/', ' ', strip_tags($label))), $labels[1]);
+        self::assertContains('Checks 3', $labels);
+        self::assertSame('Links', $labels[(int) array_search('Checks 3', $labels, true) - 1]);
     }
 
     #[Test]
@@ -1184,22 +1193,6 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function allHeadersLinkOpensHeadersTab(): void
-    {
-        $this->append('Linked');
-        $id = $this->firstId();
-
-        $body = $this->show($id, ['q' => 'Linked', 'filter' => 'attachments', 'page' => '1']);
-
-        self::assertSame(1, preg_match('/<a [^>]*href="([^"]*)"[^>]*>\s*All headers\s*<\/a>/', $body, $match));
-        $href = html_entity_decode($match[1] ?? '');
-        foreach (['tab=headers', 'id='.$id, 'q=Linked', 'filter=attachments'] as $part) {
-            self::assertStringContainsString($part, $href);
-        }
-        self::assertMatchesRegularExpression('/id="letterbox-tab-html"[^>]*aria-selected="true"/', $body);
-    }
-
-    #[Test]
     public function everyTabButtonHasItsVisibleText(): void
     {
         $this->append('Tabs');
@@ -1207,7 +1200,7 @@ final class InboxControllerTest extends FunctionalTestCase
         $body = $this->show($this->firstId());
 
         preg_match_all('/<button[^>]*role="tab"[^>]*>(.*?)<\/button>/s', $body, $labels);
-        self::assertSame(['HTML', 'Text', 'Headers', 'Source', 'Links (0)', 'Checks (1)', 'Attachments (1)'], array_map(static fn (string $label): string => trim((string) preg_replace('/\s+/', ' ', $label)), $labels[1]));
+        self::assertSame(['HTML', 'Text', 'Headers', 'Source', 'Links', 'Checks 1', 'Attachments 1'], array_map(static fn (string $label): string => trim((string) preg_replace('/\s+/', ' ', strip_tags($label))), $labels[1]));
     }
 
     #[Test]
@@ -1330,6 +1323,20 @@ final class InboxControllerTest extends FunctionalTestCase
                 self::assertStringContainsString('data-letterbox-reload', $reloadLink);
             }
         }
+    }
+
+    #[Test]
+    public function listHeaderHoldsReloadAndUnreadSegmentHoldsMarkAllRead(): void
+    {
+        $this->append('Header');
+
+        $body = (string) $this->controller()->indexAction($this->request('system_letterbox'))->getBody();
+
+        self::assertMatchesRegularExpression('/<a [^>]*data-letterbox-reload[^>]*title="Reload"/', $body);
+        // One in the list header, one in the rail that stays when the list is collapsed.
+        self::assertSame(2, preg_match_all('/<a [^>]*data-letterbox-reload[^>]*title="Reload"/', $body));
+        self::assertMatchesRegularExpression('/<ul class="letterbox-quickfilter">.*?letterbox-quickfilter-action.*?<\/ul>/s', $body);
+        self::assertSame(1, substr_count($body, 'letterbox-quickfilter-action"'));
     }
 
     #[Test]

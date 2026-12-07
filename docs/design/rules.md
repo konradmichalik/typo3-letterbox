@@ -58,10 +58,10 @@ Reference values measured in TYPO3 14.3 (theme "fresh") and 13.4, for orientatio
 ## Navigation
 
 - The module lives under System › Letterbox, admin only. Its heading is "Letterbox", the line below reads `Mail inbox · <file path> · <N> mails · <size>`.
-- Doc header: core breadcrumb row, core button bar with reload and "Clear all". Sub pages (External access) use the core breadcrumb, never an own back bar.
+- Doc header: core breadcrumb row, core button bar with "Clear all" at the far right. The reload button sits in the list header, next to the list toggle, and stays in the rail when the list is collapsed. Sub pages (External access) use the core breadcrumb, never an own back bar.
 - Every mail has its own URL. The list is a list of links, not buttons.
 - The mail list hides from a button in its own header ("Mails 38"); hidden, it leaves a rail with a show button. The state is stored per backend user. A resizable splitter is the alternative under review.
-- While the current user has unread mails, the list header also holds an icon-only "Mark all as read" button (core `actions-check-square`, `btn-sm`), a POST form with the form token. It is not in the toolbar dropdown.
+- While the current user has unread mails, the Unread quick filter holds an icon-only "Mark all as read" button (core `actions-check-square`) beside its link, a POST form with the form token. It is not in the toolbar dropdown.
 
 ## Mail list
 
@@ -69,15 +69,15 @@ Reference values measured in TYPO3 14.3 (theme "fresh") and 13.4, for orientatio
 - An unread mail has a dot plus visually hidden "Unread". A mail with attachments has a paperclip icon plus visually hidden "has attachments".
 - No categories or badges. A mbox file has no reliable source for them.
 - The selected row uses the core active list style and `aria-current="true"`; other rows carry no `aria-current`.
-- Quick filters: All, Unread, Attachments. Counts as a small number inside the segment, not in brackets.
+- Quick filters: All, Unread. Counts as a small number inside the segment, not in brackets.
 - Pagination is core pagination below the list, with the range text. List changes are announced through the module's single polite status region, an opened mail through the focus on its subject.
 
 ## Mail detail
 
-- Header: subject as `h2`, then a definition list (`dl`) with the rows From, To, Cc and Date. Labels sit in a narrow muted column (48px), values in the second, 4px between rows. An address shows the display name in semibold and the address in muted angle brackets, or only the address in normal weight when there is no name. Cc only when present. The Date row carries the full date and time and ends with "All headers", which jumps to the Headers tab; there is no second, collapsible header block.
+- Header: subject as `h2`, then a definition list (`dl`) with the rows From, To, Cc and Date. Labels sit in a narrow muted column (48px), values in the second, 4px between rows. An address shows the display name in semibold and the address in muted angle brackets, or only the address in normal weight when there is no name. Cc only when present. The Date row carries the full date and time; every other header is in the Headers tab, there is no second, collapsible header block.
 - Actions are icon-only buttons with a tooltip and an accessible name that includes the subject: download `.eml`, delete.
-- Tabs: HTML, Text, Headers, Source, Links, Checks, Attachments. Core tab markup with the full ARIA tabs pattern.
-- Preview width: icon-only toggles for desktop, tablet and mobile width, with tooltip and accessible name.
+- Tabs: HTML, Text, Headers, Source, Links, Checks, Attachments. Links, Checks and Attachments show their count as a small badge like the quick filters, none at 0. Core tab markup with the full ARIA tabs pattern.
+- Preview width: icon-only toggles, compact (reduced `btn-sm` padding) and with 1rem of space above the mail, for desktop, tablet and mobile width, with tooltip and accessible name.
 
 ## Checks
 
@@ -89,7 +89,7 @@ Reference values measured in TYPO3 14.3 (theme "fresh") and 13.4, for orientatio
 
 - Rendered only in `<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc>` with a title naming the mail. Never `allow-scripts`, `allow-same-origin`, `allow-forms` or `allow-top-navigation`.
 - The document starts with a fixed shell: CSP `default-src 'none'; img-src data:; style-src 'unsafe-inline'` and `referrer no-referrer`. Mail metas, `base`, scripts, frames, links and foreign-content styles are removed.
-- Remote images stay blocked. "Load remote images" works per message and says that it tells the sender the viewer's IP address and that the mail was opened.
+- Remote images stay blocked. The callout with "Load remote images" appears only when the mail has remote images (or while they are loaded, to block them again). The check is a plain scan of the HTML (`src`, `srcset`, `background`, CSS `url()`), so an unsure mail shows the callout rather than hiding it. "Load remote images" works per message and says that it tells the sender the viewer's IP address and that the mail was opened.
 - Mails above 2 MiB or that cannot be parsed get no preview; a callout points to Text and Source.
 
 ## States

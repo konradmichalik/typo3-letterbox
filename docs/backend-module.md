@@ -10,12 +10,13 @@ The module is under System › Letterbox, for administrators only. It reads the 
 
 * The mail list shows caught mails with pagination and scrolls inside its own area. It can be collapsed to give the detail view the full width, stored per backend user.
 * Each row shows the subject and "sender to recipient", with names where the mail has them.
-* Search finds mails by sender, recipient (name or address) and subject. The quick filters All, Unread and Attachments show counts for the current search. Search, filter and page stay in every link.
-* Unread mails carry a dot. A mail counts as read once its detail view was opened, per backend user, for at most the 2000 most recently read mails. With the Unread filter active, an opened mail stays in the list until the list is fetched again. "Mark all as read" in the list header marks every mail as read for this user only.
+* Every address in the mail header (From, To, Cc) is a link that searches the list for that address.
+* Search finds mails by sender, recipient (name or address) and subject. The quick filters All and Unread show counts for the current search. Search, filter and page stay in every link.
+* Unread mails carry a dot. A mail counts as read once its detail view was opened, per backend user, for at most the 2000 most recently read mails. With the Unread filter active, an opened mail stays in the list until the list is fetched again. "Mark all as read", an icon button inside the Unread filter that shows only while mails are unread, marks every mail as read for this user only.
 * The detail view has these tabs:
   * HTML: the sandboxed preview, with a Preview and Code switch. Code shows the HTML part as sent, escaped and unsanitised. It is also shown, without the switch, when no preview can be built (HTML over 2 MiB, too many elements or a parse failure).
   * Text: the plain text part, with `http` and `https` URLs linked
-  * Headers: the main headers, with an "All headers" link
+  * Headers: all headers of the mail
   * Source: the raw message, which can be downloaded
   * Links: every link in the mail with copy and open buttons. Password reset links are flagged.
   * Checks: findings sorted error, warning, info. The tab counts errors and warnings. See [Checks](#checks).
@@ -75,7 +76,7 @@ The "External access" button in the doc header opens `system_letterbox.access`, 
 
 ## Navigation without reload
 
-The module is a TYPO3 JavaScript module (`Resources/Public/JavaScript/inbox.js`). Mail rows, pagination, quick filters, the width switch and "Load remote images" replace only the list or the detail view, and search does the same after 300 ms of typing or on Enter. The browser history and the backend URL follow, so back and reload work as usual. Typing in the search field replaces the current history entry instead of adding one per keystroke; Enter adds one.
+The module is a TYPO3 JavaScript module (`Resources/Public/JavaScript/inbox.js`). Mail rows, pagination, quick filters, the width switch and "Load remote images" replace only the list or the detail view. The reload button and the address links in the mail header refresh both. Reload is not a page load, so anything that only a full page shows (the module state when Letterbox is switched on or off) follows through the live poll. and search does the same after 300 ms of typing or on Enter. The browser history and the backend URL follow, so back and reload work as usual. Typing in the search field replaces the current history entry instead of adding one per keystroke; Enter adds one.
 
 Without JavaScript every one of these is a normal link or form and loads the full page.
 

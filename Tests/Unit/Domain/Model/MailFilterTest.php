@@ -77,21 +77,12 @@ final class MailFilterTest extends TestCase
     }
 
     #[Test]
-    public function attachmentsRequiresAtLeastOne(): void
-    {
-        $filter = MailFilter::create('', QuickFilter::Attachments, []);
-
-        self::assertFalse($filter->matches($this->entry('Hello', 'a@example.com', '', ['b@example.com'], 'id', 0)));
-        self::assertTrue($filter->matches($this->entry('Hello', 'a@example.com', '', ['b@example.com'], 'id', 1)));
-    }
-
-    #[Test]
     public function unknownQuickFilterFallsBackToAll(): void
     {
         self::assertSame(QuickFilter::All, QuickFilter::fromRequest('bogus'));
         self::assertSame(QuickFilter::All, QuickFilter::fromRequest(null));
         self::assertSame(QuickFilter::Unread, QuickFilter::fromRequest('unread'));
-        self::assertSame(QuickFilter::Attachments, QuickFilter::fromRequest('attachments'));
+        self::assertSame(QuickFilter::All, QuickFilter::fromRequest('attachments'));
     }
 
     #[Test]

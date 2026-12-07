@@ -11,6 +11,7 @@
 
     <f:variable name="hideLabel" value="{f:translate(key: 'inbox.list.hide', extensionName: 'Typo3Letterbox')}" />
     <f:variable name="showLabel" value="{f:translate(key: 'inbox.list.show', extensionName: 'Typo3Letterbox')}" />
+    <f:variable name="reloadLabel" value="{f:translate(key: 'inbox.reload', extensionName: 'Typo3Letterbox')}" />
 
     <f:comment>Both toggle buttons stay hidden until inbox.js reveals them, so without JavaScript the list simply stays open.</f:comment>
     <div class="card letterbox-list" id="letterbox-list"{f:if(condition: listCollapsed, then: ' hidden')}>
@@ -21,15 +22,9 @@
                     <span class="text-variant">{total}</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <f:if condition="{hasUnread}">
-                        <f:variable name="markAllReadLabel" value="{f:translate(key: 'inbox.markAllRead', extensionName: 'Typo3Letterbox')}" />
-                        <form method="post" action="{markAllReadUrl}">
-                            <input type="hidden" name="letterboxToken" value="{token}" />
-                            <button type="submit" class="btn btn-sm btn-default" aria-label="{markAllReadLabel}" title="{markAllReadLabel}">
-                                <span aria-hidden="true"><core:icon identifier="actions-check-square" size="small" /></span>
-                            </button>
-                        </form>
-                    </f:if>
+                    <a class="btn btn-sm btn-default" href="{reloadUrl}" data-letterbox-reload="1" data-letterbox-fragments="list,detail" title="{reloadLabel}" aria-label="{reloadLabel}">
+                        <span aria-hidden="true"><core:icon identifier="actions-refresh" size="small" /></span>
+                    </a>
                     <button type="button" class="btn btn-sm btn-default" data-letterbox-list-toggle="hide" aria-expanded="true" aria-controls="letterbox-list" aria-label="{hideLabel}" title="{hideLabel}" hidden>
                         <span aria-hidden="true"><core:icon identifier="actions-menu-sidebar-expanded" size="small" /></span>
                     </button>
@@ -57,6 +52,15 @@
                                 <f:else>
                                     <a class="letterbox-quickfilter-item" href="{quickFilter.url}"><f:render section="QuickFilterLabel" arguments="{quickFilter: quickFilter}" /></a>
                                 </f:else>
+                            </f:if>
+                            <f:if condition="{quickFilter.value} == 'unread' && {hasUnread}">
+                                <f:variable name="markAllReadLabel" value="{f:translate(key: 'inbox.markAllRead', extensionName: 'Typo3Letterbox')}" />
+                                <form method="post" action="{markAllReadUrl}">
+                                    <input type="hidden" name="letterboxToken" value="{token}" />
+                                    <button type="submit" class="letterbox-quickfilter-action" aria-label="{markAllReadLabel}" title="{markAllReadLabel}">
+                                        <span aria-hidden="true"><core:icon identifier="actions-check-square" size="small" /></span>
+                                    </button>
+                                </form>
                             </f:if>
                         </li>
                     </f:for>
@@ -142,6 +146,9 @@
         <button type="button" class="btn btn-sm btn-default" data-letterbox-list-toggle="show" aria-expanded="false" aria-controls="letterbox-list" aria-label="{showLabel}" title="{showLabel}">
             <span aria-hidden="true"><core:icon identifier="actions-menu-sidebar-collapsed" size="small" /></span>
         </button>
+        <a class="btn btn-sm btn-default" href="{reloadUrl}" data-letterbox-reload="1" data-letterbox-fragments="list,detail" title="{reloadLabel}" aria-label="{reloadLabel}">
+            <span aria-hidden="true"><core:icon identifier="actions-refresh" size="small" /></span>
+        </a>
         <span class="letterbox-rail-label text-variant" aria-hidden="true"><f:translate key="inbox.mailList" extensionName="Typo3Letterbox" /> · {total}</span>
     </div>
 </div>
