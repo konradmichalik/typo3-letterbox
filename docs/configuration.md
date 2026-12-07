@@ -18,7 +18,7 @@ When it is on and `MAIL/transport` is not Letterbox yet, `ext_localconf.php` tak
 
 * `MAIL/transport` becomes the Letterbox transport and `MAIL/dsn` is cleared, because a DSN would bypass it.
 * The original `transport` and `dsn` are kept for this request only, to name what Letterbox replaced, in `MAIL/transport_letterbox_takeover`. Nothing is written to `settings.php`.
-* Without `transport_mbox_file`, mails go to `var/letterbox/mails.mbox` below the TYPO3 var path. The directory is created with the first mail.
+* Without `transport_mbox_file`, mails go to `letterbox/mails.mbox` in the TYPO3 var path: `var/` in Composer mode, `typo3temp/var/` in classic mode. The directory is created with the first mail.
 * `transport_mbox_file` from `additional.php` is used as set.
 * Letterbox catches every mail and delivers none, in every context. Turn it off on a live system, Reports warns in a `Production` context.
 * Reports and the toolbar dropdown say "Letterbox took over the mail transport" with the source (extension setting or `LETTERBOX_ENABLE`) and the original transport as type, or DSN scheme, host and port. User, password and query of the DSN are never shown or logged.
@@ -42,7 +42,7 @@ $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = getenv('LETTERBOX_M
 
 | Key | Required | Meaning |
 |-----|----------|---------|
-| `transport_mbox_file` | Always | Path of the mbox file. It must be writable and not match the file deny pattern. Keep it outside the web root (`Environment::getPublicPath()`), for example `/var/www/mbox/mails.mbox`: inside it, everyone can download every caught mail, and the temporary copy retention writes next to it as well. Reports shows an error and the transport logs a warning for every caught mail while the file is there. The TYPO3 var path counts as outside, because TYPO3 denies access to it in classic mode. |
+| `transport_mbox_file` | Always | Path of the mbox file. It must be writable and not match the file deny pattern. Keep it outside the web root (`Environment::getPublicPath()`), for example `/var/www/mbox/mails.mbox`: inside it, everyone can download every caught mail, and the temporary copy retention writes next to it as well. Reports shows an error and the transport logs a warning for every caught mail while the file is there. The TYPO3 var path counts as outside. In classic mode it is `typo3temp/var/` below the web root, and its protection is the `.htaccess` file the Install Tool writes there, which only Apache reads. On nginx, Caddy or another web server add a rule that denies access to `typo3temp/var/`, or everyone can download the default mailbox `typo3temp/var/letterbox/mails.mbox`. Reports shows a notice with the directory while the file is there. |
 
 ## Caught mails
 

@@ -176,16 +176,38 @@ final class LetterboxStatusTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function writableFileShowsCountAndIsOk(): void
+    public function writableFileShowsCount(): void
     {
         $this->append('One');
         $this->append('Two');
 
         $status = $this->provider()->getStatus()['file'];
 
-        self::assertSame(ContextualFeedbackSeverity::OK, $status->getSeverity());
         self::assertStringContainsString('2 mails', $status->getValue());
         self::assertStringContainsString(htmlspecialchars($this->path, \ENT_QUOTES), $status->getMessage());
+    }
+
+    #[Test]
+    public function writableFileOutsideThePublicPathIsOk(): void
+    {
+        $this->useMailSettings(['transport_mbox_file' => sys_get_temp_dir().'/letterbox-status-ok.mbox']);
+
+        self::assertSame(ContextualFeedbackSeverity::OK, $this->provider()->getStatus()['file']->getSeverity());
+    }
+
+    #[Test]
+    public function fileInTheVarPathBelowThePublicPathNamesThePathToDeny(): void
+    {
+        // The testing framework uses the classic layout: the var path is typo3temp/var below the public path.
+        $this->append('One');
+
+        $status = $this->provider()->getStatus()['file'];
+
+        self::assertSame(ContextualFeedbackSeverity::NOTICE, $status->getSeverity());
+        self::assertStringContainsString('1 mail', $status->getValue());
+        self::assertStringContainsString(htmlspecialchars($this->path, \ENT_QUOTES), $status->getMessage());
+        self::assertStringContainsString('typo3temp/var/', $status->getMessage());
+        self::assertStringContainsString('.htaccess', $status->getMessage());
     }
 
     #[Test]

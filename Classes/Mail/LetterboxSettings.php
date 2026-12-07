@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Resource\Security\FileNameValidator;
 
 use function dirname;
 use function sprintf;
+use function strlen;
 
 /**
  * LetterboxSettings.
@@ -45,13 +46,33 @@ final readonly class LetterboxSettings
 
     /**
      * Whether the web server would serve the mailbox. The var path is excluded: in classic mode it sits below the web
-     * root, and TYPO3 denies access to it.
+     * root and TYPO3 denies access to it, see varPathToDeny().
      */
     public function isMailboxPublic(string $publicPath, string $varPath): bool
     {
         $directory = self::normalize(dirname($this->mboxFile));
 
         return self::isInside($directory, self::normalize($publicPath)) && !self::isInside($directory, self::normalize($varPath));
+    }
+
+    /**
+     * The var path relative to the web root, when only it keeps the mailbox private. TYPO3 protects it with an
+     * .htaccess file, which only Apache reads. Compared as written: the web server follows a symlinked var path,
+     * resolving it would hide the exposure.
+     */
+    public function varPathToDeny(string $publicPath, string $varPath): ?string
+    {
+        $directory = dirname($this->mboxFile);
+        $public = self::resolveDots($publicPath);
+        $var = self::resolveDots($varPath);
+        if ($var === $public || !self::isInside($var, $public)) {
+            return null;
+        }
+        if (!self::isInside(self::resolveDots($directory), $var) && !self::isInside(self::normalize($directory), self::normalize($varPath))) {
+            return null;
+        }
+
+        return substr($var, strlen(rtrim($public, '/')) + 1).'/';
     }
 
     private static function isInside(string $path, string $directory): bool
@@ -65,9 +86,12 @@ final readonly class LetterboxSettings
     private static function normalize(string $path): string
     {
         $real = realpath($path);
-        if (false !== $real) {
-            return $real;
-        }
+
+        return false === $real ? self::resolveDots($path) : $real;
+    }
+
+    private static function resolveDots(string $path): string
+    {
         $parts = [];
         foreach (explode('/', str_replace('\\', '/', $path)) as $part) {
             if ('..' === $part) {

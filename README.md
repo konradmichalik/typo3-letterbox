@@ -53,7 +53,7 @@ Download the zip file from [TYPO3 extension repository (TER)](https://extensions
 
 ## 🚀 Quick start
 
-Turn on "Catch mails with Letterbox" (`enable`) in Admin Tools › Settings › Extension Configuration › `typo3_letterbox` (System › Settings in TYPO3 14) and flush the caches. Letterbox then takes over the mail transport, an existing `MAIL/dsn` included, and writes caught mails to `var/letterbox/mails.mbox`. Set `LETTERBOX_ENABLE=1` or `0` to switch it per system, see [configuration](docs/configuration.md#switch).
+Turn on "Catch mails with Letterbox" (`enable`) in Admin Tools › Settings › Extension Configuration › `typo3_letterbox` (System › Settings in TYPO3 14) and flush the caches. Letterbox then takes over the mail transport, an existing `MAIL/dsn` included, and writes caught mails to `var/letterbox/mails.mbox` (`typo3temp/var/letterbox/mails.mbox` in classic mode). Set `LETTERBOX_ENABLE=1` or `0` to switch it per system, see [configuration](docs/configuration.md#switch).
 
 Alternatively, set the transport in `config/system/additional.php`:
 
