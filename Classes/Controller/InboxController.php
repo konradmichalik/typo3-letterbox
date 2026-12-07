@@ -148,9 +148,10 @@ final readonly class InboxController
 
     public function sourceAction(ServerRequestInterface $request): ResponseInterface
     {
-        $mail = $this->mailFromQuery($request);
+        $id = InboxQuery::fromRequest($request)->id ?? '';
+        $source = $this->repository->source($id);
 
-        return null === $mail ? $this->error(404, 'Mail not found.') : $this->downloadResponseFactory->source($mail);
+        return null === $source ? $this->error(404, 'Mail not found.') : $this->downloadResponseFactory->source($id, $source);
     }
 
     public function attachmentAction(ServerRequestInterface $request): ResponseInterface

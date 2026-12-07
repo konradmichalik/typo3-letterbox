@@ -213,9 +213,9 @@ final readonly class ApiMiddleware implements MiddlewareInterface
 
     private function source(string $id): ?ResponseInterface
     {
-        $mail = $this->repository->findById($id);
+        $source = $this->repository->source($id);
 
-        return null === $mail ? null : $this->downloads->source($mail);
+        return null === $source ? null : $this->downloads->source($id, $source);
     }
 
     private function attachment(string $id, string $index): ?ResponseInterface

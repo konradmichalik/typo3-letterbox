@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Unit\Http;
 
-use KonradMichalik\Typo3Letterbox\Domain\Model\{Attachment, Mail};
+use KonradMichalik\Typo3Letterbox\Domain\Model\Attachment;
 use KonradMichalik\Typo3Letterbox\Http\DownloadResponseFactory;
 use KonradMichalik\Typo3Letterbox\Mbox\MboxFormat;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,9 +58,7 @@ final class DownloadResponseFactoryTest extends TestCase
     #[Test]
     public function sourceIsCrlfEmlDownload(): void
     {
-        $mail = new Mail('abc123', '<m@x>', 's', null, null, [], [], [], '', '', [], [], "Subject: x\n\nbody\n", []);
-
-        $r = $this->factory()->source($mail);
+        $r = $this->factory()->source('abc123', "Subject: x\n\nbody\n");
 
         self::assertSame("Subject: x\r\n\r\nbody\r\n", (string) $r->getBody());
         self::assertSame('application/octet-stream', $r->getHeaderLine('Content-Type'));
