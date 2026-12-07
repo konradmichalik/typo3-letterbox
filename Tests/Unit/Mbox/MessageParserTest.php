@@ -138,7 +138,7 @@ final class MessageParserTest extends TestCase
         self::assertSame('first', trim($mail->attachments[0]->content()));
         self::assertSame('second content', trim($mail->attachments[1]->content()));
         self::assertSame('text/plain', $mail->attachments[1]->mimeType);
-        self::assertSame(strlen($mail->attachments[1]->content()), $mail->attachments[1]->size);
+        self::assertSame(strlen($mail->attachments[1]->content()), $mail->attachments[1]->getSize());
     }
 
     #[Test]

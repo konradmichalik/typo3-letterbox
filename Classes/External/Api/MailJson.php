@@ -68,7 +68,7 @@ final readonly class MailJson
                     'index' => $attachment->index,
                     'filename' => $attachment->filename,
                     'mimeType' => $attachment->mimeType,
-                    'size' => $attachment->size,
+                    'size' => $attachment->getSize(),
                     'contentId' => $attachment->contentId,
                 ],
                 $mail->attachments,
