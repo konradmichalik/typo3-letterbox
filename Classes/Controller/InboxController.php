@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Controller;
 
 use DateTimeImmutable;
-use KonradMichalik\Typo3Letterbox\Backend\{FlashToasts, InactiveScreen, InboxQuery, MailListView, ReadState, RetentionText};
+use KonradMichalik\Typo3Letterbox\Backend\{FlashToasts, InactiveScreen, InboxQuery, InboxStamp, MailListView, ReadState, RetentionText};
 use KonradMichalik\Typo3Letterbox\Check\{Finding, MailChecker, Severity, SiteHosts};
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{Mail, MailFilter, QuickFilter};
@@ -240,6 +240,8 @@ final readonly class InboxController
 
         $this->pageRenderer->addInlineSettingArray('Letterbox', ['toasts' => $this->flashToasts->take()]);
 
+        // Taken before the list, so a mail that arrives meanwhile changes the stamp of the first poll.
+        $stamp = InboxStamp::of($this->repository->path(), $this->readState->readIds());
         $list = $this->listVariables($request, $query);
         $state = $this->inactiveScreen->moduleState((array) ($GLOBALS['TYPO3_CONF_VARS']['MAIL'] ?? []), $list['total']);
         $view = $this->moduleTemplateFactory->create($request);
@@ -247,6 +249,8 @@ final readonly class InboxController
         $this->addDocHeaderButtons($view, $request, $state['clearable']);
         $view->assignMultiple($list + $variables + $state + [
             'browse' => $query->browse,
+            'stamp' => $stamp,
+            'newest' => $this->repository->findEntries(MailFilter::all(), 0, 1)[0]->id ?? '',
             'configured' => $this->repository->isConfigured(),
             'path' => $this->repository->path(),
             'size' => $this->repository->sizeInBytes(),

@@ -15,7 +15,7 @@ namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Controller;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use KonradMichalik\Typo3Letterbox\Backend\ReadState;
+use KonradMichalik\Typo3Letterbox\Backend\{InboxStamp, ReadState};
 use KonradMichalik\Typo3Letterbox\Controller\InboxController;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{MailFilter, QuickFilter};
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
@@ -96,6 +96,42 @@ final class InboxControllerTest extends FunctionalTestCase
         self::assertStringContainsString('Mail inbox', $body);
         self::assertGreaterThan(0, strpos($body, 'First subject'));
         self::assertLessThan(strpos($body, 'First subject'), strpos($body, 'Second subject'));
+    }
+
+    #[Test]
+    public function activeInboxCarriesTheStartStateOfTheLivePoll(): void
+    {
+        $this->append('Older');
+        $this->append('Newer');
+        $newest = $this->get(MailRepository::class)->findEntries(MailFilter::all(), 0, 1)[0]->id;
+        $stamp = InboxStamp::of($this->path, $this->get(ReadState::class)->readIds());
+
+        $body = (string) $this->controller()->indexAction($this->request('system_letterbox'))->getBody();
+
+        self::assertStringContainsString('data-letterbox-stamp="'.$stamp.'" data-letterbox-total="2" data-letterbox-newest="'.$newest.'"', $body);
+        self::assertMatchesRegularExpression('/<span data-letterbox-meta-count>\s*2 mails\s*<\/span>/', $body);
+    }
+
+    #[Test]
+    public function openedMailCarriesTheStartStateOfTheLivePoll(): void
+    {
+        $this->append('Only');
+        $id = $this->get(MailRepository::class)->findEntries(MailFilter::all(), 0, 1)[0]->id;
+
+        $body = (string) $this->controller()->showAction($this->request('system_letterbox.show', ['id' => $id]))->getBody();
+
+        self::assertMatchesRegularExpression('/<main data-letterbox-stamp="[0-9a-f]{64}" data-letterbox-total="1" data-letterbox-newest="'.$id.'">/', $body);
+    }
+
+    #[Test]
+    public function inactiveInboxDoesNotPoll(): void
+    {
+        $this->append('Old one');
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
+
+        $body = (string) $this->controller()->indexAction($this->request('system_letterbox', ['browse' => '1']))->getBody();
+
+        self::assertStringContainsString('data-letterbox-stamp=""', $body);
     }
 
     #[Test]
@@ -558,7 +594,7 @@ final class InboxControllerTest extends FunctionalTestCase
 
         $body = (string) $this->controller()->indexAction($this->request('system_letterbox'))->getBody();
 
-        self::assertStringContainsString('1 mail ', $body);
+        self::assertMatchesRegularExpression('/<span data-letterbox-meta-count>\s*1 mail\s*<\/span>/', $body);
         self::assertStringNotContainsString('1 mails', $body);
     }
 

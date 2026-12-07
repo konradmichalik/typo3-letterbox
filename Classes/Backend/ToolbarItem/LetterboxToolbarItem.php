@@ -88,7 +88,7 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
     }
 
     /**
-     * @return array{unread: int, total: int, newest: ?string}
+     * @return array{state: string, unread: int, total: int, newest: ?string}
      */
     public function summary(): array
     {
@@ -96,6 +96,7 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
         $mails = $variables['mails'];
 
         return [
+            'state' => (string) $variables['state'],
             'unread' => (int) $variables['count'],
             'total' => (int) $variables['total'],
             'newest' => is_array($mails) && isset($mails[0]['id']) ? (string) $mails[0]['id'] : null,

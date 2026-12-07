@@ -8,6 +8,7 @@
  */
 
 import Persistent from '@typo3/backend/storage/persistent.js';
+import { watchState } from '@konradmichalik/typo3-letterbox/live.js';
 
 const STORAGE_KEY = 'letterbox.listCollapsed';
 const BOUND = 'letterboxBound';
@@ -123,12 +124,13 @@ const announce = (inbox, message) => {
   }, 50);
 };
 
-const countMessage = (inbox) => {
+const countText = (inbox, count) => {
   const labels = status(inbox).dataset;
-  const count = region(inbox, 'list').dataset.letterboxCount;
 
   return count === '1' ? labels.letterboxCountOneLabel : labels.letterboxCountLabel.replace('%s', count);
 };
+
+const countMessage = (inbox) => countText(inbox, region(inbox, 'list').dataset.letterboxCount);
 
 const setRowSelected = (row, selected) => {
   row.closest('li')?.classList.toggle('active', selected);
@@ -262,11 +264,13 @@ const restoreSearch = (list, memory) => {
   return true;
 };
 
+const rowsOf = (container) => container.querySelector('.letterbox-list > .list-group');
+
 /**
  * The rows scroll inside the list, so the open mail is scrolled into its view without moving the page.
  */
 const revealSelectedRow = (container) => {
-  const rows = container.querySelector('.letterbox-list > .list-group');
+  const rows = rowsOf(container);
   const row = rows?.querySelector('.list-group-item.active');
   if (!rows || !row) {
     return;
@@ -329,6 +333,9 @@ const swapDetail = (inbox, node, url) => {
 const swap = (inbox, nodes, url) => {
   const focusWasInside = Object.keys(nodes).some((name) => region(inbox, name).contains(document.activeElement));
   const opened = nodes.detail === undefined ? false : swapDetail(inbox, nodes.detail, url);
+  if (opened) {
+    inbox.dispatchEvent(new CustomEvent('letterbox:read', { bubbles: true }));
+  }
   if (nodes.list === undefined) {
     syncListState(inbox, url);
   } else {
@@ -394,7 +401,7 @@ const setBusy = (inbox, names) => {
   });
 };
 
-const createNavigator = (inbox) => {
+const createNavigator = (inbox, live) => {
   const spinner = inbox.querySelector('[data-letterbox-spinner]');
   let controller = null;
   let spinnerTimer = 0;
@@ -403,6 +410,7 @@ const createNavigator = (inbox) => {
     controller?.abort();
     const current = new AbortController();
     controller = current;
+    live.navigating(true);
     window.clearTimeout(spinnerTimer);
     setBusy(inbox, names);
     // Quick answers swap without the spinner flashing up.
@@ -423,8 +431,82 @@ const createNavigator = (inbox) => {
         window.clearTimeout(spinnerTimer);
         spinner.hidden = true;
         setBusy(inbox, []);
+        live.navigating(false);
       }
     }
+  };
+};
+
+/**
+ * Fetches the list of the current URL again after a change elsewhere: no history entry, no spinner, focus, search
+ * text and the scroll position of the rows stay, the detail is not touched. A navigation always wins, a refresh
+ * that would overlap one runs after it.
+ */
+const RETRY = 5000;
+const MAX_RETRY = 60000;
+
+const createLiveList = (inbox) => {
+  let navigating = false;
+  let generation = 0;
+  let running = false;
+  let queued = false;
+  let announceNew = false;
+  let retry = RETRY;
+
+  const run = async () => {
+    if (navigating || running) {
+      queued = true;
+      return;
+    }
+    running = true;
+    queued = false;
+    const started = generation;
+    const url = moduleUrl(inbox, window.location.href);
+    try {
+      const node = url === null ? null : await fetchFragment(url, 'list');
+      // A navigation that started meanwhile owns the list, the refresh runs again for its URL.
+      if (navigating || generation !== started) {
+        queued = true;
+      } else if (node !== null) {
+        const scroll = rowsOf(region(inbox, 'list'))?.scrollTop ?? 0;
+        swapList(inbox, node);
+        const rows = rowsOf(node);
+        if (rows !== null) {
+          rows.scrollTop = scroll;
+        }
+        if (announceNew) {
+          announce(inbox, status(inbox).dataset.letterboxNewMailLabel);
+        }
+        announceNew = false;
+      }
+      retry = RETRY;
+    } catch {
+      // The poll already counts the change as seen, so the list asks again by itself.
+      window.setTimeout(() => {
+        queued = false;
+        run();
+      }, retry);
+      retry = Math.min(retry * 2, MAX_RETRY);
+    } finally {
+      running = false;
+      if (queued && !navigating) {
+        run();
+      }
+    }
+  };
+
+  return {
+    request: (isNew) => {
+      announceNew = announceNew || isNew;
+      run();
+    },
+    navigating: (active) => {
+      navigating = active;
+      generation += active ? 1 : 0;
+      if (!active && queued) {
+        run();
+      }
+    },
   };
 };
 
@@ -476,7 +558,9 @@ const bindInbox = (inbox) => {
   window.addEventListener('resize', () => fitPreview(inbox));
   inbox.addEventListener('shown.bs.tab', () => fitPreview(inbox));
 
-  const navigate = createNavigator(inbox);
+  const live = createLiveList(inbox);
+  inbox.addEventListener('letterbox:stale', (event) => live.request(event.detail.isNew));
+  const navigate = createNavigator(inbox, live);
   let searchTimer = 0;
   // Set only for the submit the typing timer triggers, Enter and buttons add a history entry.
   let typed = false;
@@ -519,6 +603,48 @@ const showToasts = async () => {
 };
 
 /**
+ * Follows the inbox state while Letterbox is active. The list is fetched again only when mails were added or
+ * removed; reading a mail here already updated it.
+ */
+const startLive = (main) => {
+  const stamp = main?.dataset.letterboxStamp ?? '';
+  if (stamp === '') {
+    return;
+  }
+  let known = { total: Number(main.dataset.letterboxTotal), newest: main.dataset.letterboxNewest };
+  const refresh = watchState(stamp, (state) => {
+    // An unreadable file or broken settings report no mails, which says nothing about the list.
+    if (state.state !== 'ok') {
+      return;
+    }
+    const newest = state.newest ?? '';
+    const changed = state.total !== known.total || newest !== known.newest;
+    // Deleting the newest mail changes it as well, but leaves fewer mails.
+    const isNew = newest !== '' && newest !== known.newest && state.total >= known.total;
+    known = { total: state.total, newest };
+    const inbox = main.querySelector('.letterbox-inbox');
+    // The first mail brings the list, the last one leaves the empty screen: neither has a fragment to swap.
+    if ((inbox !== null) !== (state.total > 0)) {
+      window.location.reload();
+      return;
+    }
+    if (inbox === null) {
+      return;
+    }
+    if (changed) {
+      const metaCount = main.querySelector('[data-letterbox-meta-count]');
+      if (metaCount !== null) {
+        metaCount.textContent = countText(inbox, String(state.total));
+      }
+      inbox.dispatchEvent(new CustomEvent('letterbox:stale', { detail: { isNew } }));
+    }
+  });
+  main.addEventListener('letterbox:read', refresh);
+  // Mark all read, delete and clear come back as a new page, the badge follows without waiting for the next tick.
+  refresh();
+};
+
+/**
  * Safe to call again after the page content was replaced, already bound inboxes are skipped.
  */
 export const init = (root = document) => {
@@ -527,3 +653,4 @@ export const init = (root = document) => {
 
 init();
 showToasts();
+startLive(document.querySelector('main[data-letterbox-stamp]'));

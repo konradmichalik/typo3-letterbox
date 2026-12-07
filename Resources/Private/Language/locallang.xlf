@@ -18,6 +18,9 @@
 			<trans-unit id="inbox.count.one" resname="inbox.count.one">
 				<source>1 mail</source>
 			</trans-unit>
+			<trans-unit id="inbox.newMail" resname="inbox.newMail">
+				<source>New mail received</source>
+			</trans-unit>
 			<trans-unit id="inbox.retention" resname="inbox.retention">
 				<source>keeps %1$s or %2$s</source>
 			</trans-unit>
