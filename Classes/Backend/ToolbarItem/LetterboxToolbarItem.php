@@ -16,7 +16,7 @@ namespace KonradMichalik\Typo3Letterbox\Backend\ToolbarItem;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use KonradMichalik\Typo3Letterbox\Backend\ReadState;
+use KonradMichalik\Typo3Letterbox\Backend\{InboxStamp, ReadState};
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{MailFilter, QuickFilter};
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
@@ -157,6 +157,8 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
         $mail = $GLOBALS['TYPO3_CONF_VARS']['MAIL'] ?? [];
         $settings = $this->settings(is_array($mail) ? $mail : []);
         $variables = [
+            // Taken before the counts, so a mail that arrives meanwhile changes the stamp of the next poll.
+            'stamp' => InboxStamp::of($this->mailRepository->path(), $this->readState->readIds()),
             'state' => null === $settings ? 'invalid' : 'noFile',
             'count' => 0,
             'total' => 0,

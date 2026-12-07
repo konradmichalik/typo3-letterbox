@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Backend;
 
 use DateTimeImmutable;
-use KonradMichalik\Typo3Letterbox\Backend\ReadState;
+use KonradMichalik\Typo3Letterbox\Backend\{InboxStamp, ReadState};
 use KonradMichalik\Typo3Letterbox\Backend\ToolbarItem\LetterboxToolbarItem;
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
 use KonradMichalik\Typo3Letterbox\Domain\Model\MailFilter;
@@ -31,6 +31,7 @@ use TYPO3\CMS\Core\Core\{Environment, SystemEnvironmentBuilder};
 use TYPO3\CMS\Core\Http\{NormalizedParams, ServerRequest};
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Locking\LockFactory;
+use TYPO3\CMS\Core\Page\AssetCollector;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -80,6 +81,18 @@ final class LetterboxToolbarItemTest extends FunctionalTestCase
         self::assertStringContainsString('Mail catcher active', $html);
         self::assertMatchesRegularExpression('/<span class="toolbar-item-badge[^"]*"[^>]*>\s*2\s*<\/span>/', $html);
         self::assertStringContainsString('Mail catcher active, 2 unread mails', $html);
+    }
+
+    #[Test]
+    public function itemCarriesTheStampAndLoadsThePoller(): void
+    {
+        $this->append('First');
+        $this->markRead('First');
+
+        $html = $this->item()->getItem();
+
+        self::assertStringContainsString('data-letterbox-stamp="'.InboxStamp::of($this->path, $this->get(ReadState::class)->readIds()).'"', $html);
+        self::assertContains('@konradmichalik/typo3-letterbox/toolbar.js', $this->get(AssetCollector::class)->getJavaScriptModules());
     }
 
     #[Test]

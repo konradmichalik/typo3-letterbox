@@ -153,6 +153,7 @@ Administrators see a Letterbox button in the backend toolbar while mails are bei
 * The label is "Mail catcher active".
 * The badge counts the mails the current backend user has not opened yet, see [unread state](backend-module.md). At 0 there is no badge.
 * The dropdown explains that mails are not delivered, lists the subjects of the latest 5 mails with their arrival time (unread ones in bold), each linking to the mail, and has an "Open Letterbox" button on the right of the line with the number of mails. Without the backend module (`enableBackendModule` off) the subjects are plain text and the button is missing.
+* Badge and dropdown update by themselves within about 5 seconds when mails arrive or are read, without reloading the backend. While the dropdown is open, badge and dropdown keep their state and update when it closes. While the browser tab is hidden nothing is asked, and failed requests are retried less often, up to once a minute.
 * After a [takeover](configuration.md#switch) the dropdown starts with "Letterbox took over the mail transport (extension setting)" or "(LETTERBOX_ENABLE)" and the original transport (type, or DSN scheme, host and port).
 * Instead of the mails the dropdown names the problem: no mbox file configured, invalid mail settings (sending fails until they are fixed), or an mbox file that cannot be read, for example a directory or a file without read permission.
 
