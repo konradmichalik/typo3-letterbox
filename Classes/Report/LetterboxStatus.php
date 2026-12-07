@@ -146,6 +146,11 @@ final readonly class LetterboxStatus implements StatusProviderInterface
             default => sprintf($this->translate('status.file.value.other'), $count, GeneralUtility::formatSize($this->mailRepository->sizeInBytes())),
         };
 
+        $varPathToDeny = $settings->varPathToDeny(Environment::getPublicPath(), Environment::getVarPath());
+        if (null !== $varPathToDeny) {
+            return new Status($title, $value, sprintf($this->escape($this->translate('status.file.varPathMessage')), $escapedPath, $this->escape($varPathToDeny)), ContextualFeedbackSeverity::NOTICE);
+        }
+
         return new Status($title, $value, sprintf($this->escape($this->translate('status.file.message')), $escapedPath));
     }
 

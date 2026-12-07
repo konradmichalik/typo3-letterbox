@@ -627,6 +627,9 @@
 			<trans-unit id="status.file.message" resname="status.file.message">
 				<source>Caught mails are written to %s.</source>
 			</trans-unit>
+			<trans-unit id="status.file.varPathMessage" resname="status.file.varPathMessage">
+				<source>Caught mails are written to %1$s. The directory %2$s is below the web root and protected only by the .htaccess file the Install Tool writes there. Apache reads it, other web servers such as nginx or Caddy need a rule that denies access to %2$s, or everyone can download every caught mail.</source>
+			</trans-unit>
 			<trans-unit id="status.file.notWritable" resname="status.file.notWritable">
 				<source>The file %s is not writable, so mails cannot be caught.</source>
 			</trans-unit>
