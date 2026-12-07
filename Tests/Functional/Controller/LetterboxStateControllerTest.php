@@ -96,6 +96,7 @@ final class LetterboxStateControllerTest extends FunctionalTestCase
         $data = json_decode((string) $response->getBody(), true, 512, \JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
         self::assertSame(InboxStamp::of($this->path, $this->get(ReadState::class)->readIds()), $data['stamp']);
+        self::assertSame('ok', $data['state']);
         self::assertSame(1, $data['unread']);
         self::assertSame(2, $data['total']);
         self::assertSame($entries[0]->id, $data['newest']);
@@ -112,6 +113,7 @@ final class LetterboxStateControllerTest extends FunctionalTestCase
         $data = json_decode((string) $this->state('stale')->getBody(), true, 512, \JSON_THROW_ON_ERROR);
 
         self::assertIsArray($data);
+        self::assertSame('ok', $data['state'], 'a configured file that does not exist yet is an empty mailbox');
         self::assertSame(0, $data['total']);
         self::assertNull($data['newest']);
     }

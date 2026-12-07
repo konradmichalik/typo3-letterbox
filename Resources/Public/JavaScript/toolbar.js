@@ -13,6 +13,7 @@ import { poll } from '@konradmichalik/typo3-letterbox/state-poller.js';
 const MARKER = '[data-letterbox-stamp]';
 let started = false;
 let pending = null;
+let latest = null;
 
 const replace = (toolbarItem, state) => {
   toolbarItem.querySelector('.toolbar-item-link').innerHTML = state.item;
@@ -51,8 +52,9 @@ const apply = (state) => {
       pending = state;
     }
   }
-  const { stamp, unread, total, newest } = state;
-  document.dispatchEvent(new CustomEvent('letterbox:changed', { detail: { stamp, unread, total, newest } }));
+  const { stamp, state: mailbox, unread, total, newest } = state;
+  latest = { stamp, state: mailbox, unread, total, newest };
+  document.dispatchEvent(new CustomEvent('letterbox:changed', { detail: latest }));
 };
 
 // Runs again whenever the core re-renders the toolbar, so the poller starts only once.
@@ -65,7 +67,15 @@ const start = () => {
     return;
   }
   started = true;
-  poll(url, marker.dataset.letterboxStamp, apply);
+  const poller = poll(url, marker.dataset.letterboxStamp, apply);
+  // The module asks after it has changed the read state, so the badge follows at once. A module that loaded after
+  // the last change gets it again, the poll would only answer 204.
+  document.addEventListener('letterbox:refresh', () => {
+    poller.refresh();
+    if (latest !== null) {
+      document.dispatchEvent(new CustomEvent('letterbox:changed', { detail: latest }));
+    }
+  });
 };
 
 Viewport.Topbar.Toolbar.registerEvent(start);

@@ -6,7 +6,7 @@
 <f:layout name="Module" />
 
 <f:section name="Content">
-    <main>
+    <main data-letterbox-stamp="{f:if(condition: active, then: stamp)}" data-letterbox-total="{total}" data-letterbox-newest="{newest}">
         <f:render partial="InboxMeta" arguments="{_all}" />
 
         <div class="letterbox-inbox{f:if(condition: listCollapsed, then: ' letterbox-inbox--collapsed')}" data-letterbox-index="{f:be.uri(route: 'system_letterbox')}" data-letterbox-show="{f:be.uri(route: 'system_letterbox.show')}">

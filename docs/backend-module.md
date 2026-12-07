@@ -79,6 +79,18 @@ The module is a TYPO3 JavaScript module (`Resources/Public/JavaScript/inbox.js`)
 
 Without JavaScript every one of these is a normal link or form and loads the full page.
 
+## Live updates
+
+While Letterbox is the mail transport, the module follows the mailbox without reload:
+
+* When mails are added or removed, the list is fetched again within about 5 seconds. Focus, search text, the scroll position of the rows and the open mail stay, the browser history does not change. Screen readers hear "New mail received" when a new mail arrived.
+* The number of mails in the meta line follows; the file size changes on the next load.
+* The empty state turns into the list with the first mail, and back when the mailbox is cleared elsewhere, by reloading the page once.
+* Reading mails does not fetch the list again, it already shows them as read. So "Mark all as read" in another tab leaves the dots here until the list is fetched again. Opening a mail, "Mark all as read", delete and clear update the [toolbar badge](operations.md#toolbar-item) at once.
+* A failed list request is retried after 5 seconds, then less often up to once a minute. While the mbox file cannot be read or the mail settings are invalid, the list stays as it is.
+* If the focused row was deleted elsewhere, focus moves to the active quick filter, as after any list change.
+* The state comes from the toolbar item in the top frame. With `showToolbarItem` off the module asks the `letterbox_state` route itself, every 5 seconds while the tab is visible. The read-only list of an earlier mbox file (`?browse=1`) is not updated.
+
 Known limitations:
 
 * In Chrome, the first Tab after opening an HTML mail without reload can move focus out of the module frame. Core modules behave the same.

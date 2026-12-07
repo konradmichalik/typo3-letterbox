@@ -27,6 +27,7 @@ const fetchState = async (url, stamp) => {
 
 /**
  * Asks the letterbox_state route every few seconds while the tab is visible and hands every changed state to onState.
+ * refresh() asks at once, for example after the user has read a mail.
  * The URL carries skipSessionUpdate=1, so polling does not keep the backend session alive.
  */
 export const poll = (url, initialStamp, onState) => {
@@ -34,6 +35,7 @@ export const poll = (url, initialStamp, onState) => {
   let delay = INTERVAL;
   let timer = 0;
   let busy = false;
+  let again = false;
 
   const schedule = (ms) => {
     window.clearTimeout(timer);
@@ -41,7 +43,9 @@ export const poll = (url, initialStamp, onState) => {
   };
 
   const tick = async () => {
+    // A refresh during a request asks again right after it, that request may predate the change.
     if (busy) {
+      again = true;
       return;
     }
     busy = true;
@@ -57,10 +61,13 @@ export const poll = (url, initialStamp, onState) => {
       delay = Math.min(delay * 2, MAX_INTERVAL);
     } finally {
       busy = false;
-      schedule(delay);
+      schedule(again ? 0 : delay);
+      again = false;
     }
   };
 
   document.addEventListener('visibilitychange', () => schedule(0));
   schedule(INTERVAL);
+
+  return { refresh: () => schedule(0) };
 };
