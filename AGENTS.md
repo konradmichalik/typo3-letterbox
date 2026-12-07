@@ -21,6 +21,7 @@ TYPO3 extension `typo3_letterbox` (`konradmichalik/typo3-letterbox`): a mail tra
 
 * The version lives in `composer.json` (`extra.typo3/cms.version`) and `ext_emconf.php`, bumped by `version-bumper`.
 * The backend JavaScript module is `Resources/Public/JavaScript/inbox.js`, registered in `Configuration/JavaScriptModules.php`. Fragment requests carry the header `X-Letterbox-Fragment`.
+* The Ajax route `letterbox_state` (`Configuration/Backend/AjaxRoutes.php`, `LetterboxStateController`) answers `204` while `InboxStamp` (path, `stat()` and readability of the mbox file plus the read ids) is unchanged. Access is `LetterboxToolbarItem::canReadState()`, which does not depend on `showToolbarItem`. Keep the `204` path free of index reads, a functional test checks the index cache.
 * Every UI change follows [docs/design/rules.md](docs/design/rules.md); target screens are in [docs/design/screens.md](docs/design/screens.md).
 * Update the matching page in [docs/](docs/README.md) with every behaviour change.
 * External access runs in two frontend middlewares, `konradmichalik/typo3-letterbox/api` and `.../tester-inbox` (`Configuration/RequestMiddlewares.php`, before `typo3/cms-frontend/site`). After changing them flush the caches. `ExternalAccessGuard` decides whether they answer and holds the shared token, see [docs/external-access.md](docs/external-access.md). Root `Production` is always off.
