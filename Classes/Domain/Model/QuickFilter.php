@@ -22,7 +22,6 @@ enum QuickFilter: string
 {
     case All = 'all';
     case Unread = 'unread';
-    case Attachments = 'attachments';
 
     public static function fromRequest(?string $value): self
     {

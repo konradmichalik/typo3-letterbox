@@ -4,8 +4,8 @@
     data-namespace-typo3-fluid="true"
 >
 
-<article class="letterbox-detail" aria-labelledby="letterbox-subject" data-letterbox-region="detail">
-    <div>
+<article class="letterbox-detail card" aria-labelledby="letterbox-subject" data-letterbox-region="detail">
+    <div class="card-body">
         <div class="d-flex justify-content-between align-items-start gap-3">
             <f:variable name="subject" value="{f:if(condition: mail.subject, then: mail.subject, else: '{f:translate(key: \'inbox.noSubject\', extensionName: \'Typo3Letterbox\')}')}" />
             <h2 id="letterbox-subject" class="text-break" tabindex="-1">{subject}</h2>
@@ -40,19 +40,18 @@
 
         <dl class="letterbox-headers text-break">
             <dt class="text-variant"><f:translate key="inbox.detail.from" extensionName="Typo3Letterbox" /></dt>
-            <dd><f:if condition="{mail.from}"><f:then><f:render section="Address" arguments="{address: mail.from}" /></f:then><f:else><f:translate key="inbox.unknownSender" extensionName="Typo3Letterbox" /></f:else></f:if></dd>
+            <dd><f:if condition="{headerLinks.from.0}"><f:then><f:render section="Address" arguments="{address: headerLinks.from.0}" /></f:then><f:else><f:translate key="inbox.unknownSender" extensionName="Typo3Letterbox" /></f:else></f:if></dd>
             <f:if condition="{mail.to}">
                 <dt class="text-variant"><f:translate key="inbox.detail.to" extensionName="Typo3Letterbox" /></dt>
-                <dd><f:render section="Addresses" arguments="{addresses: mail.to}" /></dd>
+                <dd><f:render section="Addresses" arguments="{addresses: headerLinks.to}" /></dd>
             </f:if>
             <f:if condition="{mail.cc}">
                 <dt class="text-variant"><f:translate key="inbox.detail.cc" extensionName="Typo3Letterbox" /></dt>
-                <dd><f:render section="Addresses" arguments="{addresses: mail.cc}" /></dd>
+                <dd><f:render section="Addresses" arguments="{addresses: headerLinks.cc}" /></dd>
             </f:if>
             <dt class="text-variant"><f:translate key="inbox.detail.date" extensionName="Typo3Letterbox" /></dt>
             <dd>
                 <f:if condition="{mailDate}"><f:then><f:format.date date="{mailDate}" format="Y-m-d H:i:s" /></f:then><f:else><f:translate key="inbox.noDate" extensionName="Typo3Letterbox" /></f:else></f:if>
-                <a class="ms-2" href="{headersUrl}"><f:translate key="inbox.detail.allHeaders" extensionName="Typo3Letterbox" /></a>
             </dd>
         </dl>
 
@@ -63,16 +62,16 @@
             <f:render section="Tab" arguments="{name: 'text', defaultTab: defaultTab}" />
             <f:render section="Tab" arguments="{name: 'headers', defaultTab: defaultTab}" />
             <f:render section="Tab" arguments="{name: 'source', defaultTab: defaultTab}" />
-            <f:render section="Tab" arguments="{name: 'links', defaultTab: defaultTab, showCount: 1, count: '{mail.links -> f:count()}'}" />
-            <f:render section="Tab" arguments="{name: 'checks', defaultTab: defaultTab, showCount: findingCount, count: findingCount}" />
-            <f:render section="Tab" arguments="{name: 'attachments', defaultTab: defaultTab, showCount: 1, count: '{mail.attachments -> f:count()}'}" />
+            <f:render section="Tab" arguments="{name: 'links', defaultTab: defaultTab, count: '{mail.links -> f:count()}'}" />
+            <f:render section="Tab" arguments="{name: 'checks', defaultTab: defaultTab, count: findingCount}" />
+            <f:render section="Tab" arguments="{name: 'attachments', defaultTab: defaultTab, count: '{mail.attachments -> f:count()}'}" />
         </ul>
         <div class="tab-content">
             <f:if condition="{hasHtml}">
                 <div class="tab-pane{f:if(condition: '{defaultTab} == \'html\'', then: ' active')}" id="letterbox-pane-html" role="tabpanel" aria-labelledby="letterbox-tab-html" tabindex="0">
                     <f:if condition="{hasPreview}">
                         <f:then>
-                            <div class="d-flex flex-wrap gap-3 mt-3">
+                            <div class="d-flex flex-wrap gap-3 mt-3 mb-3">
                                 <f:if condition="{codeView}">
                                     <f:else>
                                         <form class="letterbox-preview-width" method="get" action="{widthForm.action}">
@@ -99,7 +98,8 @@
                             </div>
                             <f:if condition="{codeView}">
                                 <f:else>
-                                    <div class="callout {f:if(condition: remote, then: 'callout-info', else: 'callout-warning')} mt-3">
+                                  <f:if condition="{remote} || {hasRemoteImages}">
+                                    <div class="callout {f:if(condition: remote, then: 'callout-info', else: 'callout-warning')} mb-3">
                                         <div class="callout-content">
                                             <div class="callout-body">
                                                 <f:if condition="{remote}">
@@ -116,10 +116,11 @@
                                             </div>
                                         </div>
                                     </div>
+                                  </f:if>
                                 </f:else>
                             </f:if>
                             <f:if condition="{unresolvedContentIds}">
-                                <div class="callout callout-info mt-3">
+                                <div class="callout callout-info mb-3">
                                     <div class="callout-content">
                                         <div class="callout-body">
                                             <p class="mb-1"><f:translate key="inbox.cidUnresolved" extensionName="Typo3Letterbox" /></p>
@@ -289,7 +290,7 @@
             aria-selected="{f:if(condition: '{name} == {defaultTab}', then: 'true', else: 'false')}"
             tabindex="{f:if(condition: '{name} == {defaultTab}', then: '0', else: '-1')}"
         >
-            <f:translate key="inbox.tab.{name}" extensionName="Typo3Letterbox" /><f:if condition="{showCount}"> ({count})</f:if>
+            <f:translate key="inbox.tab.{name}" extensionName="Typo3Letterbox" /><f:if condition="{count}"> <small class="letterbox-count">{count}</small></f:if>
         </button>
     </li>
 </f:section>
@@ -312,6 +313,8 @@
     <f:for each="{addresses}" as="address" iteration="iteration"><f:render section="Address" arguments="{address: address}" />{f:if(condition: iteration.isLast, else: ', ')}</f:for>
 </f:section>
 
-<f:section name="Address"><f:if condition="{address.name}"><f:then><span class="fw-semibold">{address.name}</span> <span class="text-variant">&lt;{address.address}&gt;</span></f:then><f:else>{address.address}</f:else></f:if></f:section>
+<f:section name="Address"><a href="{address.url}" class="text-reset" data-letterbox-fragments="list,detail" title="{f:translate(key: 'inbox.detail.filterByAddress', extensionName: 'Typo3Letterbox')}"><f:render section="AddressText" arguments="{address: address}" /></a></f:section>
+
+<f:section name="AddressText"><f:if condition="{address.name}"><f:then><span class="fw-semibold">{address.name}</span> <span class="text-variant">&lt;{address.address}&gt;</span></f:then><f:else>{address.address}</f:else></f:if></f:section>
 
 </html>

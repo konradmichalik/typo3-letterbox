@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Backend;
 
-use KonradMichalik\Typo3Letterbox\Domain\Model\QuickFilter;
+use KonradMichalik\Typo3Letterbox\Domain\Model\{Address, Mail, QuickFilter};
 use KonradMichalik\Typo3Letterbox\Mbox\MessageIndexEntry;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Pagination\SlidingWindowPagination;
@@ -71,6 +71,26 @@ final readonly class MailListView
     public function markAllReadUrl(InboxQuery $query): string
     {
         return (string) $this->uriBuilder->buildUriFromRoute(self::ROUTE_MARK_ALL_READ, $query->toParameters(['id' => null, 'tab' => null]));
+    }
+
+    /**
+     * The addresses of the mail header with a link that searches the list for each of them.
+     *
+     * @return array{from: list<array{name: string, address: string, url: string}>, to: list<array{name: string, address: string, url: string}>, cc: list<array{name: string, address: string, url: string}>}
+     */
+    public function headerLinks(InboxQuery $query, Mail $mail): array
+    {
+        $link = fn (Address $address): array => [
+            'name' => $address->name,
+            'address' => $address->address,
+            'url' => $this->url($query, ['q' => $address->address, 'filter' => null, 'page' => null]),
+        ];
+
+        return [
+            'from' => null === $mail->from ? [] : [$link($mail->from)],
+            'to' => array_map($link, $mail->to),
+            'cc' => array_map($link, $mail->cc),
+        ];
     }
 
     /**

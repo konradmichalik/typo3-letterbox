@@ -204,9 +204,6 @@
 			<trans-unit id="inbox.tab.attachments" resname="inbox.tab.attachments">
 				<source>Attachments</source>
 			</trans-unit>
-			<trans-unit id="inbox.detail.allHeaders" resname="inbox.detail.allHeaders">
-				<source>All headers</source>
-			</trans-unit>
 			<trans-unit id="inbox.link.passwordReset" resname="inbox.link.passwordReset">
 				<source>Password reset</source>
 			</trans-unit>
@@ -390,9 +387,6 @@
 			<trans-unit id="inbox.filter.unread" resname="inbox.filter.unread">
 				<source>Unread</source>
 			</trans-unit>
-			<trans-unit id="inbox.filter.attachments" resname="inbox.filter.attachments">
-				<source>Attachments</source>
-			</trans-unit>
 			<trans-unit id="inbox.unread" resname="inbox.unread">
 				<source>Unread</source>
 			</trans-unit>
@@ -419,6 +413,9 @@
 			</trans-unit>
 			<trans-unit id="flash.markedAllRead" resname="flash.markedAllRead">
 				<source>All mails marked as read.</source>
+			</trans-unit>
+			<trans-unit id="inbox.detail.filterByAddress" resname="inbox.detail.filterByAddress">
+				<source>Show mails with this address</source>
 			</trans-unit>
 			<trans-unit id="inbox.markAllRead" resname="inbox.markAllRead">
 				<source>Mark all as read</source>

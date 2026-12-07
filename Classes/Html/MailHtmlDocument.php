@@ -98,6 +98,16 @@ final readonly class MailHtmlDocument
     }
 
     /**
+     * Whether the HTML part names a remote image source: an `img` or `source` (`src`, `srcset`), a `background`
+     * attribute or a CSS `url()`, with `http:`, `https:` or a protocol-relative address. A plain scan of the HTML
+     * as sent, so an unsure case shows the "Load remote images" callout instead of hiding it.
+     */
+    public function hasRemoteImages(Mail $mail): bool
+    {
+        return 1 === preg_match('~(?:\bsrc(?:set)?\s*=\s*|\bbackground\s*=\s*|url\(\s*)["\']?\s*(?:https?:)?//~i', $mail->html);
+    }
+
+    /**
      * Content IDs of cid: references in the HTML part that no inline image part answers. Matching is strict
      * (RFC 2392), so the preview shows nothing for them. Capped so a hostile mail cannot flood the callout.
      *

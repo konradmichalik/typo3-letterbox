@@ -61,7 +61,10 @@
 }
 
 .letterbox-quickfilter li {
+  align-items: stretch;
+  display: flex;
   flex: 1 1 0;
+  gap: 2px;
 }
 
 .letterbox-quickfilter-item {
@@ -291,6 +294,11 @@
     min-height: 320px;
   }
 
+  /* The detail card ends where the list card ends. */
+  .letterbox-inbox > .letterbox-detail {
+    align-self: stretch;
+  }
+
   /* Two classes, so the rule wins over core's .card margin, which loads after this stylesheet. */
   .letterbox-listcol > .letterbox-list {
     display: flex;
@@ -398,4 +406,46 @@
 
 .letterbox-inactive-old a {
   text-decoration: underline;
+}
+
+.letterbox-headers a {
+  text-decoration: underline;
+}
+
+/* Two classes, so the rule wins over core's .card margin, which loads after this stylesheet. */
+.letterbox-inbox > .letterbox-detail,
+.letterbox-inbox > .letterbox-placeholder {
+  margin-bottom: 0;
+}
+
+.letterbox-quickfilter li > a {
+  flex: 1 1 auto;
+}
+
+.letterbox-quickfilter-action {
+  align-items: center;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--typo3-component-border-radius);
+  color: var(--typo3-text-color-variant);
+  display: flex;
+  height: 100%;
+  padding: 0 0.375rem;
+}
+
+.letterbox-quickfilter-action:hover {
+  background-color: var(--typo3-component-hover-bg);
+  color: var(--typo3-text-color-base);
+}
+
+/* Core's `.card-header + .list-group` adds 16px above the list and opens a gap under the filter header. Three classes beat it, it loads after this file. */
+.letterbox-list > .card-header + .list-group {
+  margin-block-start: 0;
+}
+
+/* The width and view switches sit above the mail, so they stay small next to the preview. */
+.letterbox-preview-width .btn,
+.letterbox-preview-view .btn {
+  --typo3-btn-padding-x: 0.375rem;
+  --typo3-btn-padding-y: 0.0625rem;
 }

@@ -59,9 +59,6 @@ final readonly class MailFilter
         if (QuickFilter::Unread === $this->quick && isset($this->readLookup[$entry->id])) {
             return false;
         }
-        if (QuickFilter::Attachments === $this->quick && $entry->attachmentCount < 1) {
-            return false;
-        }
 
         return '' === $this->query || $this->queryMatches($entry);
     }

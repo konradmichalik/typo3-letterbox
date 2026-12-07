@@ -335,7 +335,7 @@ final class MailRepositoryTest extends FunctionalTestCase
 
         $counts = $this->repository->quickFilterCounts(MailFilter::create('reset', QuickFilter::Unread, [$readId]));
 
-        self::assertSame(['all' => 3, 'unread' => 2, 'attachments' => 2], $counts);
+        self::assertSame(['all' => 3, 'unread' => 2], $counts);
     }
 
     #[Test]

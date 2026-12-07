@@ -164,6 +164,10 @@ const markOpened = (inbox, id) => {
   const unreadCount = list.querySelector('[data-letterbox-count-of="unread"]');
   if (unreadCount !== null) {
     unreadCount.textContent = String(Math.max(0, Number(unreadCount.textContent) - 1));
+    // With a search active the count covers the results only, other mails may still be unread.
+    if (unreadCount.textContent === '0' && list.querySelector('#letterbox-search')?.value === '') {
+      list.querySelector('.letterbox-quickfilter-action')?.closest('form')?.remove();
+    }
   }
 };
 
@@ -234,7 +238,8 @@ const focusMemory = (container) => {
 };
 
 const restoreFocus = (container, memory) => {
-  const candidates = [...container.querySelectorAll('a[href], button, input')];
+  // The collapsed list keeps its header in the DOM, where the same link as in the rail would be found first.
+  const candidates = [...container.querySelectorAll('a[href], button, input')].filter((element) => element.closest('[hidden]') === null);
   const target = candidates.find((element) => memory.id !== '' && element.id === memory.id)
     ?? candidates.find((element) => memory.href !== null && element.href === memory.href)
     ?? candidates.find((element) => memory.name !== null && element.getAttribute('name') === memory.name && element.value === memory.value);
@@ -528,7 +533,7 @@ const onClick = (inbox, navigate, event) => {
     return;
   }
   event.preventDefault();
-  navigate(url, [name]);
+  navigate(url, link.dataset.letterboxFragments?.split(',') ?? [name]);
 };
 
 // A GET form replaces the query of its action. POST forms (delete, clear) always submit normally.

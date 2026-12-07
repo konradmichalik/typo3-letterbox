@@ -418,6 +418,27 @@ final class MailHtmlDocumentTest extends TestCase
         self::assertStringContainsString('Dear user,<br>text', $builder->build($this->mailWithHtml('Dear user,<br>text')));
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function remoteImageSources(): iterable
+    {
+        yield 'img src https' => ['<img src="https://example.org/a.png">', true];
+        yield 'protocol relative' => ['<img src=\'//cdn.example.org/a.png\'>', true];
+        yield 'srcset' => ['<img srcset="https://example.org/a.png 2x">', true];
+        yield 'css background' => ['<td style="background: url(https://example.org/a.png)">', true];
+        yield 'background attribute' => ['<table background="http://example.org/a.png">', true];
+        yield 'cid and data' => ['<img src="cid:a"><img src="data:image/png;base64,AAAA">', false];
+        yield 'plain link' => ['<a href="https://example.org">x</a>', false];
+    }
+
+    #[Test]
+    #[DataProvider('remoteImageSources')]
+    public function remoteImagesAreFoundInEverySource(string $html, bool $expected): void
+    {
+        self::assertSame($expected, (new MailHtmlDocument())->hasRemoteImages($this->mailWithHtml($html)));
+    }
+
     #[Test]
     public function oversizedOrBrokenHtmlYieldsEmptyString(): void
     {
