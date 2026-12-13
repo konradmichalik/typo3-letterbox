@@ -22,19 +22,19 @@ Test systems must not send real mails to real people, but testers need to see wh
 
 ## ✨ Features
 
-* [Mail transport](docs/background.md#caught-mails) that catches every mail in a local mbox file and delivers none
-* [Backend module](docs/usage/mails.md#read-caught-mails-in-the-backend) under System › Letterbox with search, filters, per-user unread state and a sandboxed HTML preview
-* [Checks](docs/reference/checks.md) per mail, such as images without `alt`, `http` links and tracking pixels
-* [Sendmail intake](docs/usage/mails.md#catch-mails-that-bypass-the-typo3-mailer) for mails that bypass the TYPO3 mailer, such as PHP `mail()`
-* [External access](docs/usage/external-access.md) for test systems: a token-protected [JSON API](docs/reference/api.md) and a read-only tester inbox
-* [Retention](docs/background.md#retention) and [console commands](docs/reference/commands.md) to keep the mbox file small
+- [Mail transport](docs/background.md#caught-mails) that catches every mail in a local mbox file and delivers none
+- [Backend module](docs/usage/mails.md#read-caught-mails-in-the-backend) under System › Letterbox with search, filters, per-user unread state and a sandboxed HTML preview
+- [Checks](docs/reference/checks.md) per mail, such as images without `alt`, `http` links and tracking pixels
+- [Sendmail intake](docs/usage/mails.md#catch-mails-that-bypass-the-typo3-mailer) for mails that bypass the TYPO3 mailer, such as PHP `mail()`
+- [External access](docs/usage/external-access.md) for test systems: a token-protected [JSON API](docs/reference/api.md) and a read-only tester inbox
+- [Retention](docs/background.md#retention) and [console commands](docs/reference/commands.md) to keep the mbox file small
 
 ## 🔥 Installation
 
 ### Requirements
 
-* TYPO3 13.4 LTS or 14.x
-* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
+- TYPO3 13.4 LTS or 14.x
+- PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 

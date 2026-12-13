@@ -15,6 +15,8 @@ The extension settings are in Admin Tools › Settings › Extension Configurati
 | [`externalAccess`](#externalaccess) | boolean | `0` | Let the tester inbox and the JSON API answer |
 | [`debugMode`](#debugmode) | boolean | `0` | Register `letterbox:testmails:send` |
 
+The PHP examples below go in `config/system/additional.php`. A value set there overrides the Extension Configuration form, so changing the setting in the form has no effect while the line is there.
+
 Environment variables are set outside TYPO3, in the process environment of the web server or PHP, not in `additional.php`:
 
 | Variable | Effect |
@@ -27,7 +29,7 @@ The mailbox itself is the core mail setting [`MAIL/transport_mbox_file`](#mailtr
 
 ## `enable`
 
-Catch mails with Letterbox: takes over the mail transport on this system, without touching `additional.php`. [`LETTERBOX_ENABLE`](#letterbox_enable) overrides it. What the takeover changes: [How Letterbox takes over the transport](background.md#how-letterbox-takes-over-the-transport).
+Catch mails with Letterbox: takes over the mail transport on this system, without touching `additional.php`. Flush the caches after changing it. [`LETTERBOX_ENABLE`](#letterbox_enable) overrides it. What the takeover changes: [How Letterbox takes over the transport](background.md#how-letterbox-takes-over-the-transport).
 
 ```php
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['enable'] = '1';
@@ -38,7 +40,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['enable'] = '1';
 
 ## `enableBackendModule`
 
-Shows the backend module under System › Letterbox. Without it the mails stay in the mbox file.
+Shows the backend module under System › Letterbox. Without it the mails stay in the mbox file. Flush the caches after changing it.
 
 ```php
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['enableBackendModule'] = '0';
@@ -124,20 +126,20 @@ LETTERBOX_ACCESS_TOKEN=$(openssl rand -hex 32)
 
 ## `MAIL/transport_mbox_file`
 
-Path of the mbox file, required whenever Letterbox catches. It must be writable and not match the file deny pattern. Without it, the [switch](#enable) uses `letterbox/mails.mbox` in the TYPO3 var path; a value set in `additional.php` is used as set.
+Path of the mbox file. It must be writable and not match the file deny pattern. Required with an `additional.php` setup; with the [switch](#enable) it defaults to `letterbox/mails.mbox` in the TYPO3 var path, and a value set in `additional.php` is used as set.
+
+> [!WARNING]
+> Keep the file outside the web root (`Environment::getPublicPath()`), for example `/var/www/mbox/mails.mbox`. Inside it, everyone can download every caught mail, and the temporary copy retention writes next to it as well. Reports shows an error and the transport logs a warning for every caught mail while the file is there.
 
 Instead of the switch, the transport can be set in `config/system/additional.php`:
 
 ```php
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['dsn'] = '';
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = \KonradMichalik\Typo3Letterbox\Mail\LetterboxTransport::class;
-$GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = getenv('LETTERBOX_MBOX_FILE') ?: '/var/www/mbox/mails.mbox';
+$GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = '/var/www/mbox/mails.mbox';
 ```
 
 > [!WARNING]
 > If `MAIL/dsn` is not empty, TYPO3 core ignores `MAIL/transport` and sends live through the DSN. Letterbox is bypassed and mails reach real recipients. Keep `dsn` empty.
-
-> [!WARNING]
-> Keep the file outside the web root (`Environment::getPublicPath()`), for example `/var/www/mbox/mails.mbox`. Inside it, everyone can download every caught mail, and the temporary copy retention writes next to it as well. Reports shows an error and the transport logs a warning for every caught mail while the file is there.
 
 The TYPO3 var path counts as outside. In classic mode it is `typo3temp/var/` below the web root, protected only by the `.htaccess` file the Install Tool writes there, which only Apache reads. On nginx, Caddy or another web server, add a rule that denies access to `typo3temp/var/`, or everyone can download the default mailbox `typo3temp/var/letterbox/mails.mbox`. Reports shows a notice with the directory, for the default mailbox already before the first mail.

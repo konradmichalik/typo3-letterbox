@@ -48,6 +48,7 @@ The list follows new mails by itself, see [Live updates](../background.md#live-u
 
 ## Try Letterbox with test mails
 
+1. [Catch every mail](#catch-every-mail-on-a-system) first: the command sends through the configured mail transport.
 1. Enable [`debugMode`](../configuration.md#debugmode) and flush the caches.
 1. Send the five test mails:
 
@@ -62,7 +63,7 @@ The mails appear in the module: plain text, HTML with an inline image, HTML with
 1. Set [`maxMessages`](../configuration.md#maxmessages) and [`maxAgeDays`](../configuration.md#maxagedays), or keep the defaults of 500 mails and 30 days.
 1. To apply them to a file that receives no new mails, add the task "Execute console commands" in the Scheduler (EXT:scheduler) and select [`letterbox:prune`](../reference/commands.md#letterboxprune).
 
-Old mails are removed after each caught mail and on every Scheduler run. How the limits are applied: [Retention](../background.md#retention).
+After a caught mail, mails beyond the limits are removed, but the count may first run 10 percent over `maxMessages`. The Scheduler task applies the limits exactly. How the limits are applied: [Retention](../background.md#retention).
 
 ## Catch mails that bypass the TYPO3 mailer
 
