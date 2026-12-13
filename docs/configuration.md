@@ -1,35 +1,132 @@
 # Configuration
 
-Back to [documentation overview](README.md).
+Every extension setting, environment variable and mail setting Letterbox reads.
 
-## Switch
+The extension settings are in Admin Tools › Settings › Extension Configuration › `typo3_letterbox` (System › Settings in TYPO3 14), grouped in the tabs Basic, Backend, Retention, External access and Debug. Flush the caches after changing `enable`, `debugMode` or `enableBackendModule`; `externalAccess` takes effect with the next request.
 
-The extension setting `enable` ("Catch mails with Letterbox") turns Letterbox on without touching `additional.php`. Set it in Admin Tools › Settings › Extension Configuration › `typo3_letterbox` (System › Settings in TYPO3 14) and flush the caches.
+| Setting | Type | Default | Effect |
+| --- | --- | --- | --- |
+| [`enable`](#enable) | boolean | `0` | Catch mails: take over the mail transport on this system |
+| [`enableBackendModule`](#enablebackendmodule) | boolean | `1` | Show the backend module |
+| [`mailsPerPage`](#mailsperpage) | integer | `10` | Mails per page in the module list |
+| [`showToolbarItem`](#showtoolbaritem) | boolean | `1` | Show the toolbar item to administrators |
+| [`maxMessages`](#maxmessages) | integer | `500` | Keep at most this many mails |
+| [`maxAgeDays`](#maxagedays) | integer | `30` | Remove mails older than this many days |
+| [`externalAccess`](#externalaccess) | boolean | `0` | Let the tester inbox and the JSON API answer |
+| [`debugMode`](#debugmode) | boolean | `0` | Register `letterbox:testmails:send` |
 
-The environment variable `LETTERBOX_ENABLE` overrides the setting on one system:
+Environment variables are set outside TYPO3, in the process environment of the web server or PHP, not in `additional.php`:
 
-| `LETTERBOX_ENABLE` | Effect |
-|--------------------|--------|
+| Variable | Effect |
+| --- | --- |
+| [`LETTERBOX_ENABLE`](#letterbox_enable) | Overrides `enable` on one system |
+| [`LETTERBOX_EXTERNAL_ACCESS`](#letterbox_external_access) | The application context external access is allowed in |
+| [`LETTERBOX_ACCESS_TOKEN`](#letterbox_access_token) | Shared secret of the JSON API and the tester inbox |
+
+The mailbox itself is the core mail setting [`MAIL/transport_mbox_file`](#mailtransport_mbox_file).
+
+## `enable`
+
+Catch mails with Letterbox: takes over the mail transport on this system, without touching `additional.php`. [`LETTERBOX_ENABLE`](#letterbox_enable) overrides it. What the takeover changes: [How Letterbox takes over the transport](background.md#how-letterbox-takes-over-the-transport).
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['enable'] = '1';
+```
+
+> [!WARNING]
+> Letterbox catches every mail and delivers none, in every context. Turn it off on a live system; Reports warns in a `Production` context.
+
+## `enableBackendModule`
+
+Shows the backend module under System › Letterbox. Without it the mails stay in the mbox file.
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['enableBackendModule'] = '0';
+```
+
+## `mailsPerPage`
+
+Number of mails per page in the list of the backend module.
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['mailsPerPage'] = '25';
+```
+
+## `showToolbarItem`
+
+Shows the [toolbar item](usage/mails.md#see-that-mails-are-being-caught) to administrators while Letterbox catches mails.
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['showToolbarItem'] = '0';
+```
+
+## `maxMessages`
+
+Keep at most this many mails; the oldest are removed after a new mail is caught. `0` for no limit. See [Retention](background.md#retention).
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['maxMessages'] = '1000';
+```
+
+## `maxAgeDays`
+
+Remove mails older than this many days after a new mail is caught. `0` for no limit. See [Retention](background.md#retention).
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['maxAgeDays'] = '7';
+```
+
+## `externalAccess`
+
+Enable external access: the tester inbox and the JSON API may answer. It is only one of several conditions, see [Turn on external access](usage/external-access.md#turn-on-external-access).
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess'] = '1';
+```
+
+## `debugMode`
+
+Registers the [`letterbox:testmails:send`](reference/commands.md#letterboxtestmailssend) command. Flush the caches after enabling it.
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['debugMode'] = '1';
+```
+
+## `LETTERBOX_ENABLE`
+
+Overrides [`enable`](#enable) on one system. It is read on every request; a changed value applies once PHP sees it, for example after `ddev restart`.
+
+| Value | Effect |
+| --- | --- |
 | `1`, `true`, `on` | On, whatever the setting says |
 | `0`, `false`, `off` | Off, whatever the setting says |
 | empty, unset or anything else | The setting decides |
 
-When it is on and `MAIL/transport` is not Letterbox yet, `ext_localconf.php` takes over the transport. TYPO3 has loaded `settings.php` and `additional.php` at that point and has not built a mailer yet.
+```bash
+LETTERBOX_ENABLE=1
+```
 
-* `MAIL/transport` becomes the Letterbox transport and `MAIL/dsn` is cleared, because a DSN would bypass it.
-* The original `transport` and `dsn` are kept for this request only, to name what Letterbox replaced, in `MAIL/transport_letterbox_takeover`. Nothing is written to `settings.php`.
-* Without `transport_mbox_file`, mails go to `letterbox/mails.mbox` in the TYPO3 var path: `var/` in Composer mode, `typo3temp/var/` in classic mode. The directory is created with the first mail.
-* `transport_mbox_file` from `additional.php` is used as set.
-* Letterbox catches every mail and delivers none, in every context. Turn it off on a live system, Reports warns in a `Production` context.
-* Reports and the toolbar dropdown say "Letterbox took over the mail transport" with the source (extension setting or `LETTERBOX_ENABLE`) and the original transport as type, or DSN scheme, host and port. User, password and query of the DSN are never shown or logged.
+## `LETTERBOX_EXTERNAL_ACCESS`
 
-When it is off, nothing changes. An explicit configuration in `additional.php` keeps working: the switch cannot turn that off. Remove the lines from `additional.php` instead.
+Must equal the exact application context, for example `Production/Staging`. Any other value, including a context that only starts the same, keeps external access off. It is never on in the root context `Production`.
 
-Flush the caches after changing the setting. `LETTERBOX_ENABLE` is read on every request, a changed value applies once PHP sees it (for example after `ddev restart`).
+```bash
+LETTERBOX_EXTERNAL_ACCESS=Production/Staging
+```
 
-## Transport
+## `LETTERBOX_ACCESS_TOKEN`
 
-Instead of the switch, activate the transport in `config/system/additional.php`:
+The shared secret of the JSON API and the tester inbox, at least 32 characters. Without it, or when it is shorter, both stay off. Changing it revokes the tester link and every session for everyone.
+
+```bash
+LETTERBOX_ACCESS_TOKEN=$(openssl rand -hex 32)
+```
+
+## `MAIL/transport_mbox_file`
+
+Path of the mbox file, required whenever Letterbox catches. It must be writable and not match the file deny pattern. Without it, the [switch](#enable) uses `letterbox/mails.mbox` in the TYPO3 var path; a value set in `additional.php` is used as set.
+
+Instead of the switch, the transport can be set in `config/system/additional.php`:
 
 ```php
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['dsn'] = '';
@@ -40,33 +137,7 @@ $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = getenv('LETTERBOX_M
 > [!WARNING]
 > If `MAIL/dsn` is not empty, TYPO3 core ignores `MAIL/transport` and sends live through the DSN. Letterbox is bypassed and mails reach real recipients. Keep `dsn` empty.
 
-| Key | Required | Meaning |
-|-----|----------|---------|
-| `transport_mbox_file` | Always | Path of the mbox file. It must be writable and not match the file deny pattern. Keep it outside the web root (`Environment::getPublicPath()`), for example `/var/www/mbox/mails.mbox`: inside it, everyone can download every caught mail, and the temporary copy retention writes next to it as well. Reports shows an error and the transport logs a warning for every caught mail while the file is there. The TYPO3 var path counts as outside. In classic mode it is `typo3temp/var/` below the web root, and its protection is the `.htaccess` file the Install Tool writes there, which only Apache reads. On nginx, Caddy or another web server add a rule that denies access to `typo3temp/var/`, or everyone can download the default mailbox `typo3temp/var/letterbox/mails.mbox`. Reports shows a notice with the directory, for the default mailbox already before the first mail. |
+> [!WARNING]
+> Keep the file outside the web root (`Environment::getPublicPath()`), for example `/var/www/mbox/mails.mbox`. Inside it, everyone can download every caught mail, and the temporary copy retention writes next to it as well. Reports shows an error and the transport logs a warning for every caught mail while the file is there.
 
-## Caught mails
-
-Every mail is stored in the mbox file and none is delivered. Every stored mail carries an `X-Letterbox-Envelope-To` header with the envelope recipients. It is needed because Bcc recipients are not part of the message headers. The header is only in the mbox file.
-
-Storing is the purpose of the transport, so a mailbox that cannot be written (not writable, missing directory) makes the send fail with an exception.
-
-Caught mails can contain personal data of testers and test users. The mbox file keeps their full content, including recipients. [Retention](reference/commands.md#retention) removes old mails (by default beyond 500 mails or after 30 days), the file itself stays. Keep the file outside the web root, restrict access to it and clear it regularly in the module.
-
-## Extension settings
-
-Set in Admin Tools > Settings > Extension Configuration (System > Settings in TYPO3 14). The settings are grouped in tabs: Basic (the switch), Backend, Retention, External access and Debug.
-
-| Setting | Type | Default | Effect |
-|---------|------|---------|--------|
-| `enable` | boolean | `0` | Catch mails with Letterbox: takes over the mail transport on this system, see [switch](#switch). `LETTERBOX_ENABLE` overrides it. |
-| `enableBackendModule` | boolean | `1` | Shows the backend module. |
-| `mailsPerPage` | integer | `10` | Mails per page in the list. |
-| `maxMessages` | integer | `500` | Keep at most this many mails, the oldest are removed after a new mail is caught. `0` for no limit. See [retention](reference/commands.md#retention). |
-| `maxAgeDays` | integer | `30` | Remove mails older than this many days after a new mail is caught. `0` for no limit. |
-| `showToolbarItem` | boolean | `1` | Shows the [toolbar item](reference/commands.md#toolbar-item) to administrators while Letterbox catches mails. |
-| `externalAccess` | boolean | `0` | Enable external access: the tester inbox and the JSON API may answer. One of several conditions, see [external access](background.md#activation). |
-| `debugMode` | boolean | `0` | Registers the `letterbox:testmails:send` command. |
-
-Flush the caches after changing `enable`, `debugMode` or `enableBackendModule`. `externalAccess` takes effect with the next request.
-
-`LETTERBOX_ENABLE` and the environment variables for [external access](background.md#activation) are set outside TYPO3.
+The TYPO3 var path counts as outside. In classic mode it is `typo3temp/var/` below the web root, protected only by the `.htaccess` file the Install Tool writes there, which only Apache reads. On nginx, Caddy or another web server, add a rule that denies access to `typo3temp/var/`, or everyone can download the default mailbox `typo3temp/var/letterbox/mails.mbox`. Reports shows a notice with the directory, for the default mailbox already before the first mail.

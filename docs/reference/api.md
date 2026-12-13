@@ -1,6 +1,6 @@
-# JSON API
+[Docs](../README.md) › [Reference](../reference.md) › JSON API
 
-Back to [documentation overview](../README.md).
+# JSON API
 
 A token-protected, read-mostly API for end-to-end tests, for example to fetch the password reset link of a mail. It needs [external access](../background.md) to be on, which includes `LETTERBOX_ACCESS_TOKEN` (at least 32 characters). The tester link is derived from the same token, see [external access](../background.md#tester-inbox). Every client with the token sees and can delete every caught mail of the system.
 
@@ -69,113 +69,10 @@ The detail adds `text`, `html`, `headers` (an object of header name to list of v
 
 `GET messages` and `messages/latest` take every summary field from the mail index. Only `links` needs the text and HTML part, which are read one mail at a time, so a page of mails with large attachments costs the memory of one mail. The detail decodes each attachment once to count its `size`, the attachment download decodes only that attachment, and `source` returns the stored message without parsing it.
 
-## Example with Playwright
+## Backend state route
 
-The goal: one suite that runs against DDEV Mailpit locally and against Letterbox on stage. The helper hides which one is behind it, the test does not know. Because every refusal is a `404`, a wrong token looks like a mail that never arrives: the helper then ends in its timeout.
+The backend Ajax route `letterbox_state` answers the state the toolbar item and the module poll for the current admin. Take its URL from `TYPO3.settings.ajaxUrls.letterbox_state` and add `stamp=…`; a hand-built URL lacks the route token.
 
-### Helper: `e2e/mailbox.ts`
-
-Set `LETTERBOX_URL` and `LETTERBOX_ACCESS_TOKEN` on stage, `MAILPIT_URL` in DDEV (for example `https://example.ddev.site:8026`). The Mailpit calls follow its API: `GET /api/v1/search?query=to:...` and `GET /api/v1/message/{ID}`, see the [endpoint reference](https://github.com/axllent/mailpit/blob/develop/_autodocs/endpoints.md).
-
-```ts
-export type Link = { url: string; isPasswordReset: boolean };
-export type Message = { id: string; subject: string; links: Link[] };
-
-type Read = (to: string) => Promise<Message | null>;
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function poll<T>(read: () => Promise<T | null>, timeoutMs = 30_000): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const value = await read();
-    if (value !== null) return value;
-    await sleep(1_000);
-  }
-  throw new Error('No matching mail arrived in time');
-}
-
-function mailbox(latestMessage: Read) {
-  return {
-    latestMessage,
-    // afterId skips the mail that was already there before the test triggered a new one
-    resetLink: (to: string, afterId?: string) =>
-      poll(async () => {
-        const message = await latestMessage(to);
-        if (message === null || message.id === afterId) return null;
-        return message.links.find((link) => link.isPasswordReset)?.url ?? null;
-      }),
-  };
-}
-
-function letterbox(baseUrl: string, token: string) {
-  return mailbox(async (to) => {
-    const response = await fetch(`${baseUrl}/_letterbox/api/v1/messages/latest?to=${encodeURIComponent(to)}`, {
-      headers: { 'X-Letterbox-Token': token },
-    });
-    return response.ok ? ((await response.json()) as Message) : null;
-  });
-}
-
-// Mailpit has no link list, so the links come from the text part with the same rule as Letterbox.
-function isPasswordReset(url: string): boolean {
-  const { pathname, searchParams } = new URL(url);
-  return (
-    pathname.toLowerCase().replace(/\/+$/, '').endsWith('/login/password-reset/validate') ||
-    searchParams.has('tx_felogin_login[hash]') ||
-    searchParams.get('tx_felogin_login[action]') === 'showChangePassword'
-  );
-}
-
-function mailpit(baseUrl: string) {
-  return mailbox(async (to) => {
-    const search = await fetch(`${baseUrl}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}&limit=1`);
-    const hit = ((await search.json()) as { messages: { ID: string }[] }).messages[0];
-    if (hit === undefined) return null;
-
-    const detail = (await (await fetch(`${baseUrl}/api/v1/message/${hit.ID}`)).json()) as {
-      ID: string;
-      Subject: string;
-      Text: string;
-    };
-    const urls = detail.Text.match(/https?:\/\/[^\s<>"')\]]+/g) ?? [];
-    return {
-      id: detail.ID,
-      subject: detail.Subject,
-      links: urls.map((url) => ({ url, isPasswordReset: isPasswordReset(url) })),
-    };
-  });
-}
-
-export const mails = process.env.MAILPIT_URL
-  ? mailpit(process.env.MAILPIT_URL)
-  : letterbox(process.env.LETTERBOX_URL!, process.env.LETTERBOX_ACCESS_TOKEN!);
-```
-
-### Test: `e2e/password-reset.spec.ts`
-
-The page `/forgot-password` carries the felogin "forgot password" plugin and `anna@example.org` is a frontend user. The ids are those of the core felogin templates, adjust them to your own templates.
-
-```ts
-import { expect, test } from '@playwright/test';
-import { mails } from './mailbox';
-
-test('a frontend user sets a new password through the reset mail', async ({ page }) => {
-  test.setTimeout(60_000);
-  const to = 'anna@example.org';
-  const before = await mails.latestMessage(to);
-
-  await page.goto('/forgot-password');
-  await page.locator('#tx-felogin-input-data').fill(to);
-  await page.locator('form input[type="submit"]').click();
-
-  const resetLink = await mails.resetLink(to, before?.id);
-
-  await page.goto(resetLink);
-  await page.locator('#tx-felogin-input-newpassword-1').fill('N3w-Passw0rd-for-tests');
-  await page.locator('#tx-felogin-input-newpassword-2').fill('N3w-Passw0rd-for-tests');
-  await page.locator('form input[type="submit"]').click();
-
-  await expect(page.locator('#tx-felogin-input-newpassword-1')).toHaveCount(0);
-});
-```
+- The stamp is built from the path, `stat()` and readability of the mbox file and the read state of the user. An unchanged stamp answers `204` without reading the file.
+- A changed one answers `200` with `stamp`, `state` (`ok`, or `noFile`, `invalid`, `unreadable` as in the toolbar dropdown), `unread`, `total`, `newest` (the id of the newest mail or `null`) and, while the toolbar item is shown, its markup as `item` and `dropDown`.
+- The route carries `skipSessionUpdate=1`, so asking does not keep the backend session alive. Other users get `403`, admins too while Letterbox is not the mail transport.
