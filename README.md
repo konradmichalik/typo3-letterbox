@@ -22,12 +22,12 @@ Test systems must not send real mails to real people, but testers need to see wh
 
 ## ✨ Features
 
-* [Mail transport](docs/configuration.md#caught-mails) that catches every mail in a local mbox file and delivers none
-* [Backend module](docs/usage.md) under System › Letterbox with search, filters, per-user unread state and a sandboxed HTML preview
-* [Checks](docs/usage.md#checks) per mail, such as images without `alt`, `http` links and tracking pixels
-* [Sendmail intake](docs/reference/commands.md#letterboxreceive) for mails that bypass the TYPO3 mailer, such as PHP `mail()`
-* [External access](docs/background.md) for test systems: a token-protected [JSON API](docs/reference/api.md) and a read-only tester inbox
-* [Retention](docs/reference/commands.md#retention) and [console commands](docs/reference/commands.md#console-commands) to keep the mbox file small
+* [Mail transport](docs/background.md#caught-mails) that catches every mail in a local mbox file and delivers none
+* [Backend module](docs/usage/mails.md#read-caught-mails-in-the-backend) under System › Letterbox with search, filters, per-user unread state and a sandboxed HTML preview
+* [Checks](docs/reference/checks.md) per mail, such as images without `alt`, `http` links and tracking pixels
+* [Sendmail intake](docs/usage/mails.md#catch-mails-that-bypass-the-typo3-mailer) for mails that bypass the TYPO3 mailer, such as PHP `mail()`
+* [External access](docs/usage/external-access.md) for test systems: a token-protected [JSON API](docs/reference/api.md) and a read-only tester inbox
+* [Retention](docs/background.md#retention) and [console commands](docs/reference/commands.md) to keep the mbox file small
 
 ## 🔥 Installation
 
@@ -53,7 +53,7 @@ Download the zip file from [TYPO3 extension repository (TER)](https://extensions
 
 ## 🚀 Quick start
 
-Turn on "Catch mails with Letterbox" (`enable`) in Admin Tools › Settings › Extension Configuration › `typo3_letterbox` (System › Settings in TYPO3 14) and flush the caches. Letterbox then takes over the mail transport, an existing `MAIL/dsn` included, and writes caught mails to `var/letterbox/mails.mbox` (`typo3temp/var/letterbox/mails.mbox` in classic mode). Set `LETTERBOX_ENABLE=1` or `0` to switch it per system, see [configuration](docs/configuration.md#switch).
+Turn on "Catch mails with Letterbox" (`enable`) in Admin Tools › Settings › Extension Configuration › `typo3_letterbox` (System › Settings in TYPO3 14) and flush the caches. Letterbox then takes over the mail transport, an existing `MAIL/dsn` included, and writes caught mails to `var/letterbox/mails.mbox` (`typo3temp/var/letterbox/mails.mbox` in classic mode). Set `LETTERBOX_ENABLE=1` or `0` to switch it per system, see [configuration](docs/configuration.md#letterbox_enable).
 
 Alternatively, set the transport in `config/system/additional.php`:
 
@@ -70,14 +70,12 @@ Then open System › Letterbox as an administrator. Letterbox is either on and c
 
 ## 📚 Documentation
 
-| Page | What's inside |
-|------|---------------|
-| [Configuration](docs/configuration.md) | The switch, transport settings, caught mails and extension settings |
-| [Backend module](docs/usage.md) | Search, filters, tabs, checks, preview, navigation, delete and clear |
-| [Operations](docs/reference/commands.md) | Retention, console commands, sendmail intake, toolbar item, Reports status and dashboard widget |
-| [External access](docs/background.md) | Activation, the shared token, guard reasons and the tester inbox |
-| [JSON API](docs/reference/api.md) | Endpoints, authentication, response shape, Playwright example |
-| [Test mails](docs/reference/test-mails.md) | Console command `letterbox:testmails:send` |
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](docs/usage.md) | Catch mails, read and check them in the backend, test mails, retention, `mail()` intake, external access, end-to-end tests |
+| [Configuration](docs/configuration.md) | Every extension setting, the environment variables and `MAIL/transport_mbox_file` |
+| [Reference](docs/reference.md) | Console commands, the JSON API and the rules of the Checks tab |
+| [Background](docs/background.md) | Transport takeover, caught mails, retention, preview, live updates and how external access is protected |
 
 ## 🧑‍💻 Contributing
 

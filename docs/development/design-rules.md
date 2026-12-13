@@ -1,6 +1,6 @@
-# Design rules
+[Contributing](../../CONTRIBUTING.md) › Design rules
 
-Back to [documentation overview](../README.md).
+# Design rules
 
 These rules are binding for every change to Letterbox's backend module, the tester inbox, the toolbar item, the dashboard widget and the reports entry. When a change needs to break one, change the rule here first, in the same pull request, and say why.
 
