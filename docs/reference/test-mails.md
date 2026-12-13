@@ -1,8 +1,8 @@
 # Console command `letterbox:testmails:send`
 
-Back to [documentation overview](README.md).
+Back to [documentation overview](../README.md).
 
-Sends test mails through the configured mail transport, so you can try Letterbox without a real mail source. The command is registered only when `debugMode` is enabled in the [extension settings](configuration.md#extension-settings). Flush the caches after enabling it.
+Sends test mails through the configured mail transport, so you can try Letterbox without a real mail source. The command is registered only when `debugMode` is enabled in the [extension settings](../configuration.md#extension-settings). Flush the caches after enabling it.
 
 It cycles through five mails from `sender@example.org` to `recipient@example.com`:
 

@@ -2,7 +2,7 @@
 
 Back to [documentation overview](README.md).
 
-Letterbox can answer outside the backend: a [JSON API](api.md) for automated tests and a read-only inbox for testers without a backend account. Both are off until you switch them on, and every refusal is an empty-looking `404`, so a scanner cannot tell the surface exists.
+Letterbox can answer outside the backend: a [JSON API](reference/api.md) for automated tests and a read-only inbox for testers without a backend account. Both are off until you switch them on, and every refusal is an empty-looking `404`, so a scanner cannot tell the surface exists.
 
 > [!WARNING]
 > Everyone with the inbox link or the token sees every caught mail of that system, including password reset links. External access is meant for test systems without real data. It is always off in the root context `Production`.

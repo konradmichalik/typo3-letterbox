@@ -23,11 +23,11 @@ Test systems must not send real mails to real people, but testers need to see wh
 ## ✨ Features
 
 * [Mail transport](docs/configuration.md#caught-mails) that catches every mail in a local mbox file and delivers none
-* [Backend module](docs/backend-module.md) under System › Letterbox with search, filters, per-user unread state and a sandboxed HTML preview
-* [Checks](docs/backend-module.md#checks) per mail, such as images without `alt`, `http` links and tracking pixels
-* [Sendmail intake](docs/operations.md#letterboxreceive) for mails that bypass the TYPO3 mailer, such as PHP `mail()`
-* [External access](docs/external-access.md) for test systems: a token-protected [JSON API](docs/api.md) and a read-only tester inbox
-* [Retention](docs/operations.md#retention) and [console commands](docs/operations.md#console-commands) to keep the mbox file small
+* [Backend module](docs/usage.md) under System › Letterbox with search, filters, per-user unread state and a sandboxed HTML preview
+* [Checks](docs/usage.md#checks) per mail, such as images without `alt`, `http` links and tracking pixels
+* [Sendmail intake](docs/reference/commands.md#letterboxreceive) for mails that bypass the TYPO3 mailer, such as PHP `mail()`
+* [External access](docs/background.md) for test systems: a token-protected [JSON API](docs/reference/api.md) and a read-only tester inbox
+* [Retention](docs/reference/commands.md#retention) and [console commands](docs/reference/commands.md#console-commands) to keep the mbox file small
 
 ## 🔥 Installation
 
@@ -73,11 +73,11 @@ Then open System › Letterbox as an administrator. Letterbox is either on and c
 | Page | What's inside |
 |------|---------------|
 | [Configuration](docs/configuration.md) | The switch, transport settings, caught mails and extension settings |
-| [Backend module](docs/backend-module.md) | Search, filters, tabs, checks, preview, navigation, delete and clear |
-| [Operations](docs/operations.md) | Retention, console commands, sendmail intake, toolbar item, Reports status and dashboard widget |
-| [External access](docs/external-access.md) | Activation, the shared token, guard reasons and the tester inbox |
-| [JSON API](docs/api.md) | Endpoints, authentication, response shape, Playwright example |
-| [Test mails](docs/test-mails.md) | Console command `letterbox:testmails:send` |
+| [Backend module](docs/usage.md) | Search, filters, tabs, checks, preview, navigation, delete and clear |
+| [Operations](docs/reference/commands.md) | Retention, console commands, sendmail intake, toolbar item, Reports status and dashboard widget |
+| [External access](docs/background.md) | Activation, the shared token, guard reasons and the tester inbox |
+| [JSON API](docs/reference/api.md) | Endpoints, authentication, response shape, Playwright example |
+| [Test mails](docs/reference/test-mails.md) | Console command `letterbox:testmails:send` |
 
 ## 🧑‍💻 Contributing
 

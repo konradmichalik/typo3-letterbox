@@ -1,12 +1,12 @@
 # Operations
 
-Back to [documentation overview](README.md).
+Back to [documentation overview](../README.md).
 
 How Letterbox keeps the mbox file small, the console commands, and the places outside the module where admins see that mails are being caught.
 
 ## Retention
 
-Two limits keep the file from growing without end. Both are [extension settings](configuration.md#extension-settings), `0` switches a limit off:
+Two limits keep the file from growing without end. Both are [extension settings](../configuration.md#extension-settings), `0` switches a limit off:
 
 | Setting | Default | Effect |
 |---------|---------|--------|
@@ -20,7 +20,7 @@ Two limits keep the file from growing without end. Both are [extension settings]
 * After a caught mail the count may exceed `maxMessages` by a slack of 10 percent, at least 1 mail: with the default of 500 the file grows up to 550 mails, and the 551st cuts it back to exactly `maxMessages`. A full mailbox is therefore rewritten once per 51 mails instead of for every mail. The age limit has no slack, it removes all expired mails at once.
 * [`letterbox:prune`](#letterboxprune) applies the limits exactly, without the slack, on demand and can run in the Scheduler, for example to apply a lowered limit or to age out a file that receives no new mails.
 
-The meta line of the [backend module](backend-module.md) shows the active limits, for example "keeps 500 mails or 30 days". It shows nothing when both are `0`.
+The meta line of the [backend module](../usage.md) shows the active limits, for example "keeps 500 mails or 30 days". It shows nothing when both are `0`.
 
 ## Console commands
 
@@ -149,24 +149,24 @@ Errors go to stderr as one line starting with `letterbox:receive:`.
 
 Administrators see a Letterbox button in the backend toolbar while mails are being caught. It is how a tester learns why a mail did not arrive.
 
-* Shown to admins only, when Letterbox is the configured transport. It stays visible with invalid mail settings, because that is where the problem shows. `showToolbarItem` in the [extension settings](configuration.md#extension-settings) turns it off.
+* Shown to admins only, when Letterbox is the configured transport. It stays visible with invalid mail settings, because that is where the problem shows. `showToolbarItem` in the [extension settings](../configuration.md#extension-settings) turns it off.
 * The label is "Mail catcher active".
-* The badge counts the mails the current backend user has not opened yet, see [unread state](backend-module.md). At 0 there is no badge.
+* The badge counts the mails the current backend user has not opened yet, see [unread state](../usage.md). At 0 there is no badge.
 * The dropdown explains that mails are not delivered, lists the subjects of the latest 5 mails with their arrival time (unread ones in bold), each linking to the mail, and has an "Open Letterbox" button on the right of the line with the number of mails. Without the backend module (`enableBackendModule` off) the subjects are plain text and the button is missing.
 * Badge and dropdown update by themselves within about 5 seconds when mails arrive or are read, without reloading the backend. While the dropdown is open, badge and dropdown keep their state and update when it closes. While the browser tab is hidden nothing is asked, and failed requests are retried less often, up to once a minute.
-* After a [takeover](configuration.md#switch) the dropdown starts with "Letterbox took over the mail transport (extension setting)" or "(LETTERBOX_ENABLE)" and the original transport (type, or DSN scheme, host and port).
+* After a [takeover](../configuration.md#switch) the dropdown starts with "Letterbox took over the mail transport (extension setting)" or "(LETTERBOX_ENABLE)" and the original transport (type, or DSN scheme, host and port).
 * Instead of the mails the dropdown names the problem: no mbox file configured, invalid mail settings (sending fails until they are fixed), or an mbox file that cannot be read, for example a directory or a file without read permission.
 
 The backend Ajax route `letterbox_state` answers the state for the current admin. Take its URL from `TYPO3.settings.ajaxUrls.letterbox_state` and add `stamp=…`, a hand-built URL lacks the route token. The stamp is built from the path, `stat()` and readability of the mbox file and the read state of the user. An unchanged stamp answers `204` without reading the file. A changed one answers `200` with `stamp`, `state` (`ok`, or `noFile`, `invalid`, `unreadable` as in the dropdown), `unread`, `total`, `newest` (the id of the newest mail or `null`) and, while the toolbar item is shown, its markup as `item` and `dropDown`. The route carries `skipSessionUpdate=1`, so asking does not keep the backend session alive. Other users get `403`, admins too while Letterbox is not the mail transport.
 
 ## Reports status
 
-With EXT:reports installed (`composer require typo3/cms-reports`, listed under `suggest`), Admin Tools > Reports > Status has a "Letterbox" section. It names the transport, that every mail is caught, the mbox file, the retention limits and whether external access is on. When another transport is configured it only says that Letterbox is not the mail transport. After a [takeover](configuration.md#switch) the transport line is Info and says "Letterbox took over the mail transport" with the source and the original transport, without credentials.
+With EXT:reports installed (`composer require typo3/cms-reports`, listed under `suggest`), Admin Tools > Reports > Status has a "Letterbox" section. It names the transport, that every mail is caught, the mbox file, the retention limits and whether external access is on. When another transport is configured it only says that Letterbox is not the mail transport. After a [takeover](../configuration.md#switch) the transport line is Info and says "Letterbox took over the mail transport" with the source and the original transport, without credentials.
 
 * Error: the mail settings are invalid, the mbox file is inside the web root.
 * Warning: Letterbox catches in any `Production` context, an mbox file or directory that is not writable, no mbox file configured. The `letterbox/` directory of the default mailbox may be missing before the first mail, it is created then, so only a var path that is not writable warns.
 * Info: external access on. It is never on in root `Production`.
-* Notice: the mbox file is in the TYPO3 var path below the web root (classic mode). The message names the directory a web server other than Apache has to deny, see [`transport_mbox_file`](configuration.md#transport).
+* Notice: the mbox file is in the TYPO3 var path below the web root (classic mode). The message names the directory a web server other than Apache has to deny, see [`transport_mbox_file`](../configuration.md#transport).
 * OK: the rest, including "Keeps all mails" when both retention limits are `0`.
 
 ## Recent mails widget

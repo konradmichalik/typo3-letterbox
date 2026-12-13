@@ -50,7 +50,7 @@ Every mail is stored in the mbox file and none is delivered. Every stored mail c
 
 Storing is the purpose of the transport, so a mailbox that cannot be written (not writable, missing directory) makes the send fail with an exception.
 
-Caught mails can contain personal data of testers and test users. The mbox file keeps their full content, including recipients. [Retention](operations.md#retention) removes old mails (by default beyond 500 mails or after 30 days), the file itself stays. Keep the file outside the web root, restrict access to it and clear it regularly in the module.
+Caught mails can contain personal data of testers and test users. The mbox file keeps their full content, including recipients. [Retention](reference/commands.md#retention) removes old mails (by default beyond 500 mails or after 30 days), the file itself stays. Keep the file outside the web root, restrict access to it and clear it regularly in the module.
 
 ## Extension settings
 
@@ -61,12 +61,12 @@ Set in Admin Tools > Settings > Extension Configuration (System > Settings in TY
 | `enable` | boolean | `0` | Catch mails with Letterbox: takes over the mail transport on this system, see [switch](#switch). `LETTERBOX_ENABLE` overrides it. |
 | `enableBackendModule` | boolean | `1` | Shows the backend module. |
 | `mailsPerPage` | integer | `10` | Mails per page in the list. |
-| `maxMessages` | integer | `500` | Keep at most this many mails, the oldest are removed after a new mail is caught. `0` for no limit. See [retention](operations.md#retention). |
+| `maxMessages` | integer | `500` | Keep at most this many mails, the oldest are removed after a new mail is caught. `0` for no limit. See [retention](reference/commands.md#retention). |
 | `maxAgeDays` | integer | `30` | Remove mails older than this many days after a new mail is caught. `0` for no limit. |
-| `showToolbarItem` | boolean | `1` | Shows the [toolbar item](operations.md#toolbar-item) to administrators while Letterbox catches mails. |
-| `externalAccess` | boolean | `0` | Enable external access: the tester inbox and the JSON API may answer. One of several conditions, see [external access](external-access.md#activation). |
+| `showToolbarItem` | boolean | `1` | Shows the [toolbar item](reference/commands.md#toolbar-item) to administrators while Letterbox catches mails. |
+| `externalAccess` | boolean | `0` | Enable external access: the tester inbox and the JSON API may answer. One of several conditions, see [external access](background.md#activation). |
 | `debugMode` | boolean | `0` | Registers the `letterbox:testmails:send` command. |
 
 Flush the caches after changing `enable`, `debugMode` or `enableBackendModule`. `externalAccess` takes effect with the next request.
 
-`LETTERBOX_ENABLE` and the environment variables for [external access](external-access.md#activation) are set outside TYPO3.
+`LETTERBOX_ENABLE` and the environment variables for [external access](background.md#activation) are set outside TYPO3.

@@ -21,7 +21,7 @@ The module is under System › Letterbox, for administrators only. It reads the 
   * Links: every link in the mail with copy and open buttons. Password reset links are flagged.
   * Checks: findings sorted error, warning, info. The tab counts errors and warnings. See [Checks](#checks).
   * Attachments: each attachment can be downloaded
-* The meta line above the list shows the mbox file, the number and size of the mails and the [retention limits](operations.md#retention).
+* The meta line above the list shows the mbox file, the number and size of the mails and the [retention limits](reference/commands.md#retention).
 * Header actions are icon buttons: download `.eml` and delete. Deleting a mail and clearing all mails ask for confirmation first. Opening a mail that no longer exists returns to the list with a message. Messages after delete, clear and mark all read appear as toasts, not above the module.
 * Without caught mails the module shows an empty state. When `debugMode` is enabled in the [extension settings](configuration.md#extension-settings), it also shows the command that sends test mails.
 
@@ -64,13 +64,13 @@ An HTML part over the parser limits (see HTML above) still gets `html_size` and 
 
 ## External access page
 
-See [external access](external-access.md) for what the page controls.
+See [external access](background.md) for what the page controls.
 
 The "External access" button in the doc header opens `system_letterbox.access`, also admin only. It shows:
 
 * Whether external access is on. When it is off, each reason says what to change, for example which value `LETTERBOX_EXTERNAL_ACCESS` needs.
 * Whether `LETTERBOX_ACCESS_TOKEN` is configured (at least 32 characters). The token itself is never shown.
-* The ready-to-share tester link `<inbox URL>?t=<link secret>`, once the token is configured, with a copy button. The link secret is derived from the token and opens only the read-only inbox, see [external access](external-access.md#tester-inbox). Admins can read every mail anyway, so the page shows it in full.
+* The ready-to-share tester link `<inbox URL>?t=<link secret>`, once the token is configured, with a copy button. The link secret is derived from the token and opens only the read-only inbox, see [external access](background.md#tester-inbox). Admins can read every mail anyway, so the page shows it in full.
 * The API base URL and a `curl` example with a placeholder token.
 * A reminder that changing the token revokes the link for everyone.
 
@@ -87,7 +87,7 @@ While Letterbox is the mail transport, the module follows the mailbox without re
 * When mails are added or removed, the list is fetched again within about 5 seconds. Focus, search text, the scroll position of the rows and the open mail stay, the browser history does not change. Screen readers hear "New mail received" when a new mail arrived.
 * The number of mails in the meta line follows; the file size changes on the next load.
 * The empty state turns into the list with the first mail, and back when the mailbox is cleared elsewhere, by reloading the page once.
-* Reading mails does not fetch the list again, it already shows them as read. So "Mark all as read" in another tab leaves the dots here until the list is fetched again. Opening a mail, "Mark all as read", delete and clear update the [toolbar badge](operations.md#toolbar-item) at once.
+* Reading mails does not fetch the list again, it already shows them as read. So "Mark all as read" in another tab leaves the dots here until the list is fetched again. Opening a mail, "Mark all as read", delete and clear update the [toolbar badge](reference/commands.md#toolbar-item) at once.
 * A failed list request is retried after 5 seconds, then less often up to once a minute. While the mbox file cannot be read or the mail settings are invalid, the list stays as it is.
 * If the focused row was deleted elsewhere, focus moves to the active quick filter, as after any list change.
 * The state comes from the toolbar item in the top frame. With `showToolbarItem` off the module asks the `letterbox_state` route itself, every 5 seconds while the tab is visible. The read-only list of an earlier mbox file (`?browse=1`) is not updated.
@@ -97,6 +97,6 @@ Known limitations:
 * In Chrome, the first Tab after opening an HTML mail without reload can move focus out of the module frame. Core modules behave the same.
 * The backend URL is kept in sync through core's `typo3-iframe-loaded` event. If core stops dispatching it, the address bar stays on the previous URL.
 
-The module is complemented by a [toolbar item, a Reports status and a dashboard widget](operations.md#toolbar-item).
+The module is complemented by a [toolbar item, a Reports status and a dashboard widget](reference/commands.md#toolbar-item).
 
 The number of mails per page and the module itself are set in the [extension settings](configuration.md#extension-settings).
