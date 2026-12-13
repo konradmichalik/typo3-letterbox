@@ -1,6 +1,6 @@
-# Design rules
+[Contributing](../../CONTRIBUTING.md) › Design rules
 
-Back to [documentation overview](../README.md).
+# Design rules
 
 These rules are binding for every change to Letterbox's backend module, the tester inbox, the toolbar item, the dashboard widget and the reports entry. When a change needs to break one, change the rule here first, in the same pull request, and say why.
 
@@ -11,10 +11,10 @@ Phase 5 implemented. Phases 2, 3 and 4 are implemented as well: inbox, detail vi
 ## Principles
 
 1. **Native TYPO3, not branded.** The backend module looks like a core module. Letterbox adds no colours, fonts or focus styles of its own.
-2. **The test comes first.** A tester wants to know who got which mail and to open its link. Subject, recipient and links lead; technical detail is one click away.
-3. **Mail content is hostile.** Mail HTML and attachments can carry attacker input. They are never rendered in the backend document itself.
-4. **Loud when it matters, quiet otherwise.** Catching mails is announced where it can surprise someone (toolbar, reports, a Production context). Everything else stays calm.
-5. **Accessible by default.** WCAG 2.2 AA and BITV are the floor, in light and dark.
+1. **The test comes first.** A tester wants to know who got which mail and to open its link. Subject, recipient and links lead; technical detail is one click away.
+1. **Mail content is hostile.** Mail HTML and attachments can carry attacker input. They are never rendered in the backend document itself.
+1. **Loud when it matters, quiet otherwise.** Catching mails is announced where it can surprise someone (toolbar, reports, a Production context). Everything else stays calm.
+1. **Accessible by default.** WCAG 2.2 AA and BITV are the floor, in light and dark.
 
 ## Colour
 

@@ -10,8 +10,7 @@
 /CODE_OF_CONDUCT.md            export-ignore
 /CODEOWNERS                    export-ignore
 /composer.lock                 export-ignore
-/docs/design/screens/*.png     export-ignore
-/docs/images                   export-ignore
+/docs                          export-ignore
 /CONTRIBUTING.md               export-ignore
 /packaging_exclude.php         export-ignore
 /phpunit.functional.xml        export-ignore
