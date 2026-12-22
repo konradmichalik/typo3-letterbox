@@ -5,6 +5,7 @@ TYPO3 extension `typo3_letterbox` (`konradmichalik/typo3-letterbox`): a mail tra
 ## Commands
 
 - `ddev composer cgl lint`, `ddev composer cgl fix`, `ddev composer cgl sca`, `ddev composer cgl analyze` (missing and unused Composer dependencies)
+- Translation files and keys are checked by `ddev composer lint:translations` (`move-elevator/typo3-translation-validator`, validation errors and missing references fail the run, orphans are only reported). The validator is not in `composer.json`: `.github/workflows/translations.yml` calls the reusable translations workflow, which installs it in CI. Locally add it first with `ddev composer config allow-plugins.move-elevator/composer-translation-validator true` and `ddev composer require --dev move-elevator/typo3-translation-validator`, and restore `composer.json` and `composer.lock` afterwards.
 - `ddev composer cgl migration:rector -- --dry-run`. Without `--dry-run` it rewrites files, check `git status` afterwards.
 - Tests run on the host, not in DDEV: `XDEBUG_MODE=off composer test:unit`, `XDEBUG_MODE=off composer test:functional`. With Xdebug on, its `max_nesting_level` breaks a deep-nesting test.
 - `ddev composer bundle` bundles non-TYPO3 vendor libraries into `Resources/Private/Libs/` for TER. The folder is ignored by git and built in the release workflow.
