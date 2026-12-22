@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Unit\Mail;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
 use KonradMichalik\Typo3Letterbox\Mail\RetentionSettings;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,7 +31,7 @@ final class RetentionSettingsTest extends TestCase
     #[Test]
     public function missingSettingsFallBackToDefaults(): void
     {
-        $configuration = $this->createMock(ExtensionConfiguration::class);
+        $configuration = self::createStub(ExtensionConfiguration::class);
         $configuration->method('get')->willThrowException(new ExtensionConfigurationPathDoesNotExistException('missing', 1));
 
         $settings = RetentionSettings::fromExtensionSettings(new ExtensionSettings($configuration));
@@ -41,9 +42,10 @@ final class RetentionSettingsTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_letterbox', ['maxMessages' => '20', 'maxAgeDays' => '-3'])]
     public function configuredValuesWinAndNegativeValuesDisableTheLimit(): void
     {
-        $settings = RetentionSettings::fromExtensionSettings($this->configuration(['maxMessages' => '20', 'maxAgeDays' => '-3']));
+        $settings = RetentionSettings::fromExtensionSettings(new ExtensionSettings(new ExtensionConfiguration()));
 
         self::assertSame(20, $settings->maxMessages);
         self::assertSame(0, $settings->maxAgeDays);
@@ -51,19 +53,9 @@ final class RetentionSettingsTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_letterbox', ['maxMessages' => '0', 'maxAgeDays' => '0'])]
     public function bothLimitsZeroIsInactive(): void
     {
-        self::assertFalse(RetentionSettings::fromExtensionSettings($this->configuration(['maxMessages' => '0', 'maxAgeDays' => '0']))->isActive());
-    }
-
-    /**
-     * @param array<string, string> $values
-     */
-    private function configuration(array $values): ExtensionSettings
-    {
-        $configuration = $this->createMock(ExtensionConfiguration::class);
-        $configuration->method('get')->willReturnCallback(static fn (string $extension, string $path): string => $values[$path]);
-
-        return new ExtensionSettings($configuration);
+        self::assertFalse(RetentionSettings::fromExtensionSettings(new ExtensionSettings(new ExtensionConfiguration()))->isActive());
     }
 }

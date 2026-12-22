@@ -13,13 +13,12 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Unit\External;
 
+use KonradMichalik\Ttt\Attribute\{InApplicationContext, Typo3ConfVarsSentinel, WithEnvironment, WithExtensionConfiguration, WithTypo3ConfVars};
 use KonradMichalik\Typo3Letterbox\External\{EnvironmentVariables, ExternalAccessGuard, ExternalAccessState};
 use KonradMichalik\Typo3Letterbox\Mail\LetterboxTransport;
-use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\{Test, TestWith};
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
-use ReflectionClass;
-use TYPO3\CMS\Core\Core\{ApplicationContext, Environment};
 use TYPO3\CMS\Core\Http\{NormalizedParams, ServerRequestFactory};
 
 /**
@@ -27,39 +26,12 @@ use TYPO3\CMS\Core\Http\{NormalizedParams, ServerRequestFactory};
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithEnvironment(context: 'Production/Staging')]
+#[WithExtensionConfiguration('typo3_letterbox', ['externalAccess' => '1'])]
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class, 'transport_mbox_file' => '/tmp/m.mbox']])]
 final class ExternalAccessGuardTest extends TestCase
 {
     private const TOKEN = 'example-access-token-0123456789abcdef';
-
-    /** @var array<string, mixed> */
-    private array $mailBackup = [];
-
-    /** @var array<string, mixed> */
-    private array $previousEnvironment = [];
-
-    /** @var array<string, mixed> */
-    private array $extensionBackup = [];
-
-    protected function setUp(): void
-    {
-        $this->mailBackup = $GLOBALS['TYPO3_CONF_VARS']['MAIL'] ?? [];
-        $this->extensionBackup = $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS'] ?? [];
-        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess'] = '1';
-        // Reflection instead of the public getters: they cannot read, nor restore, the uninitialised state the unit suite starts in.
-        $this->previousEnvironment = (new ReflectionClass(Environment::class))->getStaticProperties();
-        $this->useContext('Production/Staging');
-        $this->useMail(['transport' => LetterboxTransport::class, 'transport_mbox_file' => '/tmp/m.mbox']);
-    }
-
-    protected function tearDown(): void
-    {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = $this->mailBackup;
-        $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS'] = $this->extensionBackup;
-        $environment = new ReflectionClass(Environment::class);
-        foreach ($this->previousEnvironment as $name => $value) {
-            $environment->setStaticPropertyValue($name, $value);
-        }
-    }
 
     #[Test]
     public function activeWithMatchingContextAndToken(): void
@@ -72,18 +44,15 @@ final class ExternalAccessGuardTest extends TestCase
     }
 
     #[Test]
-    public function untickedSettingKeepsEverythingOff(): void
+    #[TestWith([new WithExtensionConfiguration('typo3_letterbox', ['externalAccess' => '0'])], 'zero')]
+    #[TestWith([new WithExtensionConfiguration('typo3_letterbox', ['externalAccess' => ''])], 'empty')]
+    #[TestWith([new WithExtensionConfiguration('typo3_letterbox', ['externalAccess' => 'on'])], 'on')]
+    #[TestWith([new WithExtensionConfiguration('typo3_letterbox', ['externalAccess' => Typo3ConfVarsSentinel::Unset])], 'missing')]
+    public function untickedSettingKeepsEverythingOff(WithExtensionConfiguration $setting): void
     {
-        $env = ['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN];
+        $guard = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN]);
 
-        foreach (['0', '', 'on'] as $value) {
-            $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess'] = $value;
-
-            self::assertSame([ExternalAccessState::SETTING_OFF], $this->guard($env)->status()->reasons, $value);
-        }
-
-        unset($GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess']);
-        self::assertSame([ExternalAccessState::SETTING_OFF], $this->guard($env)->status()->reasons);
+        self::assertSame([ExternalAccessState::SETTING_OFF], $guard->status()->reasons);
     }
 
     #[Test]
@@ -96,10 +65,9 @@ final class ExternalAccessGuardTest extends TestCase
     }
 
     #[Test]
+    #[InApplicationContext('Production/Staging/Second')]
     public function inactiveWhenEnvNamesAnotherContext(): void
     {
-        $this->useContext('Production/Staging/Second');
-
         $state = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN])->evaluate($this->request());
 
         self::assertFalse($state->active);
@@ -107,10 +75,9 @@ final class ExternalAccessGuardTest extends TestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp']])]
     public function inactiveWithoutLetterboxTransport(): void
     {
-        $this->useMail(['transport' => 'smtp', 'transport_mbox_file' => '/tmp/m.mbox']);
-
         $state = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN])->evaluate($this->request());
 
         self::assertFalse($state->active);
@@ -118,12 +85,11 @@ final class ExternalAccessGuardTest extends TestCase
     }
 
     #[Test]
+    #[InApplicationContext('Production')]
     public function rootProductionIsAlwaysOff(): void
     {
-        $this->useContext('Production');
         $env = ['LETTERBOX_EXTERNAL_ACCESS' => 'Production', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN];
 
-        $this->useMail(['transport' => LetterboxTransport::class, 'transport_mbox_file' => '/tmp/m.mbox']);
         $state = $this->guard($env)->evaluate($this->request());
 
         self::assertFalse($state->active);
@@ -154,11 +120,10 @@ final class ExternalAccessGuardTest extends TestCase
     }
 
     #[Test]
+    #[InApplicationContext('Production')]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'sendmail']])]
     public function statusCollectsEveryReason(): void
     {
-        $this->useContext('Production');
-        $this->useMail(['transport' => 'sendmail', 'transport_mbox_file' => '/tmp/m.mbox']);
-
         $state = $this->guard([])->status();
 
         self::assertSame([
@@ -186,18 +151,5 @@ final class ExternalAccessGuardTest extends TestCase
         $params = new NormalizedParams($server, ['reverseProxyIP' => '', 'reverseProxyHeaderMultiValue' => 'none', 'reverseProxyPrefix' => '', 'reverseProxySSL' => '', 'reverseProxyPrefixSSL' => ''], '/project/public/index.php', '/project/public/');
 
         return (new ServerRequestFactory())->createServerRequest('GET', ($https ? 'https' : 'http').'://stage.example.org/', $server)->withAttribute('normalizedParams', $params);
-    }
-
-    /**
-     * @param array<string, mixed> $mail
-     */
-    private function useMail(array $mail): void
-    {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = $mail;
-    }
-
-    private function useContext(string $context): void
-    {
-        Environment::initialize(new ApplicationContext($context), true, true, '/project', '/project/public', '/project/var', '/project/config', '/project/vendor/bin/phpunit', 'UNIX');
     }
 }
