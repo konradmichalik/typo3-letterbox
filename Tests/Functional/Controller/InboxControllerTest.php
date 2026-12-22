@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Controller;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Backend\{InboxStamp, ReadState};
 use KonradMichalik\Typo3Letterbox\Controller\InboxController;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{MailFilter, QuickFilter};
@@ -50,6 +51,7 @@ use function function_exists;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class, 'dsn' => '']])]
 final class InboxControllerTest extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = [
@@ -73,8 +75,6 @@ final class InboxControllerTest extends FunctionalTestCase
         if (is_file($this->path)) {
             unlink($this->path);
         }
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = LetterboxTransport::class;
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['dsn'] = '';
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = $this->path;
         $this->get(CacheManager::class)->getCache('typo3_letterbox_index')->flush();
 
@@ -124,10 +124,10 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp']])]
     public function inactiveInboxDoesNotPoll(): void
     {
         $this->append('Old one');
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
 
         $body = (string) $this->controller()->indexAction($this->request('system_letterbox', ['browse' => '1']))->getBody();
 
@@ -194,10 +194,9 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport_mbox_file' => '']])]
     public function indexExplainsConfigurationWhenNotConfigured(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = '';
-
         $response = $this->controller()->indexAction($this->request('system_letterbox'));
 
         self::assertSame(200, $response->getStatusCode());
@@ -210,9 +209,9 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'dsn', 'dsn' => 'smtp://mailuser:hunter2@mail.example.org:587?secret=zq-not-a-token', 'transport_mbox_file' => '']])]
     public function inactiveScreenNamesTheTransportWithoutCredentials(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = ['transport' => 'dsn', 'dsn' => 'smtp://mailuser:hunter2@mail.example.org:587?secret=zq-not-a-token', 'transport_mbox_file' => ''];
         $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['enable'] = '0';
 
         $response = $this->controller()->indexAction($this->request('system_letterbox'));
@@ -243,10 +242,9 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp', 'transport_smtp_server' => 'mail.example.org:25', 'transport_mbox_file' => '']])]
     public function inactiveScreenNamesTheCurrentTransport(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = ['transport' => 'smtp', 'transport_smtp_server' => 'mail.example.org:25', 'transport_mbox_file' => ''];
-
         $body = (string) $this->controller()->indexAction($this->request('system_letterbox'))->getBody();
 
         self::assertStringContainsString('<strong>SMTP (mail.example.org:25)</strong>', $body);
@@ -254,11 +252,11 @@ final class InboxControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp']])]
     public function inactiveScreenOffersMailsOfAnEarlierSetupReadOnly(): void
     {
         $this->append('Old one');
         $this->append('Old two');
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
 
         $body = (string) $this->controller()->indexAction($this->request('system_letterbox'))->getBody();
 

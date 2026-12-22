@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Command;
 
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Command\SendTestMailsCommand;
 use KonradMichalik\Typo3Letterbox\Domain\Model\MailFilter;
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
@@ -33,6 +34,7 @@ use function dirname;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class SendTestMailsCommandTest extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = [
@@ -52,10 +54,7 @@ final class SendTestMailsCommandTest extends FunctionalTestCase
         if (is_file($path)) {
             unlink($path);
         }
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = [
-            'transport' => LetterboxTransport::class,
-            'transport_mbox_file' => $path,
-        ];
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = $path;
     }
 
     #[Test]

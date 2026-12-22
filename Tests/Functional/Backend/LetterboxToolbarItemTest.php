@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Backend;
 
 use DateTimeImmutable;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Backend\{InboxStamp, ReadState};
 use KonradMichalik\Typo3Letterbox\Backend\ToolbarItem\LetterboxToolbarItem;
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
@@ -207,10 +208,9 @@ final class LetterboxToolbarItemTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp']])]
     public function absentWithAnotherTransport(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
-
         self::assertFalse($this->item()->checkAccess());
     }
 

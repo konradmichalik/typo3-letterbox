@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Domain\Repository;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{MailFilter, QuickFilter};
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
 use KonradMichalik\Typo3Letterbox\Mbox\{MailIndex, Mailbox, MailboxLock, MailboxWriter, MboxFormat, MessageIndexEntry, MessageParser};
@@ -306,10 +307,9 @@ final class MailRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport_mbox_file' => '']])]
     public function unconfiguredMailboxYieldsEmptyRepository(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = '';
-
         $repository = $this->get(MailRepository::class);
 
         self::assertFalse($repository->isConfigured());

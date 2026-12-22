@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Command;
 
+use KonradMichalik\Ttt\Attribute\{Typo3ConfVarsSentinel, WithTypo3ConfVars};
 use KonradMichalik\Typo3Letterbox\Command\ReceiveCommand;
 use KonradMichalik\Typo3Letterbox\Domain\Model\MailFilter;
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
@@ -213,10 +214,9 @@ final class ReceiveCommandTest extends MailboxCommandTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport_mbox_file' => Typo3ConfVarsSentinel::Unset]])]
     public function unsetMailboxExitsNonZero(): void
     {
-        unset($GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file']);
-
         $tester = $this->receive(['anna@example.org'], self::MESSAGE);
 
         self::assertSame(2, $tester->getStatusCode());
