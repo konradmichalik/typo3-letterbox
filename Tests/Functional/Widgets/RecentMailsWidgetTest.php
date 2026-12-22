@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Widgets;
 
 use DateTimeImmutable;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Domain\Model\MailFilter;
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
 use KonradMichalik\Typo3Letterbox\Mail\LetterboxTransport;
@@ -159,10 +160,10 @@ final class RecentMailsWidgetTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp']])]
     public function notesAnotherActiveTransport(): void
     {
         $this->append('Old mail');
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
 
         $html = $this->widget()->renderWidgetContent();
 

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\External;
 
 use DateTimeImmutable;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{Mail, MailFilter};
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
 use KonradMichalik\Typo3Letterbox\External\{EnvironmentVariables, ExternalAccessGuard, ExternalResponses};
@@ -47,6 +48,7 @@ use function dirname;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class TesterInboxMiddlewareTest extends FunctionalTestCase
 {
     private const PAGE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
@@ -79,7 +81,6 @@ final class TesterInboxMiddlewareTest extends FunctionalTestCase
         $mail = ['MAIL/transport' => LetterboxTransport::class, 'MAIL/transport_mbox_file' => $this->path, 'EXTENSIONS/typo3_letterbox/externalAccess' => '1'];
         $this->get(ConfigurationManager::class)->setLocalConfigurationValuesByPathValuePairs($mail);
         $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess'] = '1';
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = LetterboxTransport::class;
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = $this->path;
         $this->get(CacheManager::class)->getCache('typo3_letterbox_index')->flush();
     }

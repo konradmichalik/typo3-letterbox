@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Controller;
 
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Controller\ExternalAccessController;
 use KonradMichalik\Typo3Letterbox\External\{EnvironmentVariables, ExternalAccessGuard};
 use KonradMichalik\Typo3Letterbox\Mail\LetterboxTransport;
@@ -36,6 +37,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class ExternalAccessControllerTest extends FunctionalTestCase
 {
     private const TOKEN = 'example-access-token-0123456789abcdef';
@@ -54,7 +56,6 @@ final class ExternalAccessControllerTest extends FunctionalTestCase
         parent::setUp();
 
         $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess'] = '1';
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = LetterboxTransport::class;
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = Environment::getVarPath().'/letterbox-test/access.mbox';
 
         $this->importCSVDataSet(__DIR__.'/../Fixtures/be_users.csv');

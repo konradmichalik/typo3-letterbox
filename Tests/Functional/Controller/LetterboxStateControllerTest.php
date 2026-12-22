@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Controller;
 
 use DateTimeImmutable;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Backend\{InboxStamp, ReadState};
 use KonradMichalik\Typo3Letterbox\Backend\ToolbarItem\LetterboxToolbarItem;
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
@@ -42,6 +43,7 @@ use function dirname;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class LetterboxStateControllerTest extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = [
@@ -59,7 +61,7 @@ final class LetterboxStateControllerTest extends FunctionalTestCase
         if (is_file($this->path)) {
             unlink($this->path);
         }
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = ['transport' => LetterboxTransport::class, 'transport_mbox_file' => $this->path];
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = $this->path;
         $this->get(CacheManager::class)->getCache('typo3_letterbox_index')->flush();
 
         $this->importCSVDataSet(__DIR__.'/../Fixtures/be_users.csv');
@@ -145,10 +147,9 @@ final class LetterboxStateControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithTypo3ConfVars(['MAIL' => ['transport' => 'smtp']])]
     public function anotherTransportIsForbidden(): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = 'smtp';
-
         self::assertSame(403, $this->state('stale')->getStatusCode());
     }
 

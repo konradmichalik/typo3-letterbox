@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\Command;
 
 use DateTimeImmutable;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Domain\Model\MailFilter;
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
 use KonradMichalik\Typo3Letterbox\Mail\LetterboxTransport;
@@ -31,6 +32,7 @@ use function dirname;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 abstract class MailboxCommandTestCase extends FunctionalTestCase
 {
     protected const UNKNOWN_ID = '0123456789abcdef0123456789abcdef';
@@ -56,10 +58,7 @@ abstract class MailboxCommandTestCase extends FunctionalTestCase
 
     final protected function useMailbox(string $path): void
     {
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL'] = [
-            'transport' => LetterboxTransport::class,
-            'transport_mbox_file' => $path,
-        ];
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = $path;
     }
 
     final protected function addMail(string $subject, string $to = 'r@example.org', string $received = '2026-10-27 10:00:00', string $text = 'body'): void

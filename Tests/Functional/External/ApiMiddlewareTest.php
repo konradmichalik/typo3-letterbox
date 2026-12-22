@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Tests\Functional\External;
 
 use DateTimeImmutable;
+use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use KonradMichalik\Typo3Letterbox\Domain\Model\{Mail, MailFilter};
 use KonradMichalik\Typo3Letterbox\Domain\Repository\MailRepository;
 use KonradMichalik\Typo3Letterbox\External\Api\{ApiMiddleware, MailJson};
@@ -47,6 +48,7 @@ use function dirname;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
+#[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class ApiMiddlewareTest extends FunctionalTestCase
 {
     private const TOKEN = 'example-api-token-0123456789abcdef-example';
@@ -84,7 +86,6 @@ final class ApiMiddlewareTest extends FunctionalTestCase
         // The frontend sub-request reloads TYPO3_CONF_VARS from the instance settings, so they are written there too.
         $this->get(ConfigurationManager::class)->setLocalConfigurationValuesByPathValuePairs($mail);
         $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['typo3_letterbox']['externalAccess'] = '1';
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = LetterboxTransport::class;
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = $this->path;
         $this->get(CacheManager::class)->getCache('typo3_letterbox_index')->flush();
     }
