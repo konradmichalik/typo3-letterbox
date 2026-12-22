@@ -99,9 +99,18 @@ ddev 14 typo3 cache:flush
 ddev all typo3 database:updateschema
 ```
 
+## Design rules
+
+Every UI change follows these pages:
+
+| Page | What's inside |
+| --- | --- |
+| [Design rules](docs/development/design-rules.md) | Binding rules for the backend module, tester inbox, toolbar item, widget and Reports entry |
+| [Screen designs](docs/development/screens.md) | Reference designs for every Letterbox screen, exported from the design canvas |
+
 ## Submit a pull request
 
-After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
+After completing your work, **open a pull request** and provide a description of your changes. Update the matching page in [docs/](docs/README.md) when a change affects what users see or configure. Ideally, your PR should reference an issue that explains the problem you are addressing.
 
 All mentioned code quality tools will run automatically on every pull request. For more details, see the relevant [workflows][1].
 

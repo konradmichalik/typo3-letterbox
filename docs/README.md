@@ -1,10 +1,10 @@
 # Documentation
 
-| Page | What's inside |
-|------|---------------|
-| [Configuration](configuration.md) | The switch, transport settings, caught mails and extension settings |
-| [Backend module](backend-module.md) | Search, filters, tabs, checks, preview, navigation, delete and clear |
-| [Operations](operations.md) | Retention, console commands, sendmail intake, toolbar item, Reports status and dashboard widget |
-| [External access](external-access.md) | Activation, the shared token, guard reasons and the tester inbox |
-| [JSON API](api.md) | Endpoints, authentication, response shape, Playwright example |
-| [Test mails](test-mails.md) | Console command `letterbox:testmails:send` |
+Everything about catching, reading and sharing mails with Letterbox, by chapter.
+
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](usage.md) | Catch mails, read and check them in the backend, test mails, retention, `mail()` intake, external access, end-to-end tests |
+| [Configuration](configuration.md) | Every extension setting, the environment variables and `MAIL/transport_mbox_file` |
+| [Reference](reference.md) | Console commands, the JSON API and the rules of the Checks tab |
+| [Background](background.md) | Transport takeover, caught mails, retention, preview, live updates and how external access is protected |
