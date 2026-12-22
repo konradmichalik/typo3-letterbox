@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Unit\Configuration;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -28,12 +29,10 @@ use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 final class ExtensionSettingsTest extends TestCase
 {
     #[Test]
+    #[WithExtensionConfiguration('typo3_letterbox', ['mailsPerPage' => '25'])]
     public function readsTheSettingOfThisExtension(): void
     {
-        $configuration = $this->createMock(ExtensionConfiguration::class);
-        $configuration->expects(self::once())->method('get')->with('typo3_letterbox', 'mailsPerPage')->willReturn('25');
-
-        self::assertSame('25', (new ExtensionSettings($configuration))->get('mailsPerPage', '10'));
+        self::assertSame('25', $this->configured()->get('mailsPerPage', '10'));
     }
 
     #[Test]
@@ -53,35 +52,35 @@ final class ExtensionSettingsTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_letterbox', ['enableBackendModule' => ['nested' => 'value']])]
     public function nonScalarValueFallsBackToTheDefault(): void
     {
-        $settings = $this->returning(['nested' => 'value']);
+        $settings = $this->configured();
 
         self::assertSame('1', $settings->get('enableBackendModule', '1'));
         self::assertSame(['nested' => 'value'], $settings->raw('enableBackendModule'));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_letterbox', ['debugMode' => true, 'mailsPerPage' => 12])]
     public function scalarValuesAreReturnedAsString(): void
     {
-        self::assertSame('1', $this->returning(true)->get('debugMode', '0'));
-        self::assertSame('12', $this->returning(12)->get('mailsPerPage', '10'));
+        self::assertSame('1', $this->configured()->get('debugMode', '0'));
+        self::assertSame('12', $this->configured()->get('mailsPerPage', '10'));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_letterbox', ['maxAgeDays' => '-3', 'maxMessages' => 'many', 'mailsPerPage' => ''])]
     public function intReadsNumericValuesAndFallsBackOtherwise(): void
     {
-        self::assertSame(-3, $this->returning('-3')->int('maxAgeDays', 30));
-        self::assertSame(30, $this->returning('many')->int('maxAgeDays', 30));
-        self::assertSame(30, $this->returning('')->int('maxAgeDays', 30));
+        self::assertSame(-3, $this->configured()->int('maxAgeDays', 30));
+        self::assertSame(30, $this->configured()->int('maxMessages', 30));
+        self::assertSame(30, $this->configured()->int('mailsPerPage', 30));
     }
 
-    private function returning(mixed $value): ExtensionSettings
+    private function configured(): ExtensionSettings
     {
-        $configuration = self::createStub(ExtensionConfiguration::class);
-        $configuration->method('get')->willReturn($value);
-
-        return new ExtensionSettings($configuration);
+        return new ExtensionSettings(new ExtensionConfiguration());
     }
 
     private function throwing(Throwable $exception): ExtensionSettings
