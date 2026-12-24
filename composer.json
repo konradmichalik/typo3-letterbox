@@ -104,7 +104,7 @@
 			"@lint:translations:validate",
 			"@lint:translations:orphans"
 		],
-		"lint:translations:orphans": "typo3 translations:orphans typo3_letterbox --include-missing --fail-on=missing",
+		"lint:translations:orphans": "typo3 translations:orphans typo3_letterbox --include-missing --fail-on=any",
 		"lint:translations:validate": "typo3 translations:validate typo3_letterbox --fail-on=error",
 		"test": [
 			"@test:unit",
