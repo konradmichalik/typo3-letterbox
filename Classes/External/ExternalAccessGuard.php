@@ -32,6 +32,7 @@ final readonly class ExternalAccessGuard
 {
     public const ENV_ACCESS = 'LETTERBOX_EXTERNAL_ACCESS';
     public const ENV_TOKEN = 'LETTERBOX_ACCESS_TOKEN';
+    public const ENV_TESTER_LINK_KEY = 'LETTERBOX_TESTER_LINK_KEY';
     public const MIN_TOKEN_LENGTH = 32;
     private const ROOT_PRODUCTION = 'Production';
 
@@ -80,12 +81,27 @@ final readonly class ExternalAccessGuard
     }
 
     /**
-     * The secret of the tester link. It is derived from the token, so a leaked link opens the read-only inbox but never the API.
+     * The secret of the tester link. It is derived from the tester link key, so a leaked link opens the read-only inbox but never the API.
      */
     public function testerLinkSecret(): string
     {
-        $token = $this->token();
+        $key = $this->testerSessionKey();
 
-        return '' === $token ? '' : hash_hmac('sha256', 'tester-link', $token);
+        return '' === $key ? '' : hash_hmac('sha256', 'tester-link', $key);
+    }
+
+    /**
+     * Keys the tester link and the tester sessions: the optional tester link key, else the token. A key that is set but too
+     * short closes the inbox instead of falling back to the token, so a rotation never silently keeps the old link alive.
+     */
+    public function testerSessionKey(): string
+    {
+        $token = $this->token();
+        $key = $this->environment->get(self::ENV_TESTER_LINK_KEY);
+        if ('' === $token || '' === $key) {
+            return $token;
+        }
+
+        return strlen($key) >= self::MIN_TOKEN_LENGTH ? $key : '';
     }
 }
