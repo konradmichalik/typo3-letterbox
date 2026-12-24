@@ -23,9 +23,9 @@ use function is_string;
 /**
  * TesterSession.
  *
- * The tester inbox session is its issue time plus an HMAC of that time keyed with the access token, in a SameSite=Lax
+ * The tester inbox session is its issue time plus an HMAC of that time keyed with the tester session key (the access token, or the tester link key when set), in a SameSite=Lax
  * cookie (Lax, so a link clicked in webmail or chat survives the 303). The server rejects a session older than the
- * lifetime, the browser never stores the token itself, and a changed token ends every session at once.
+ * lifetime, the browser never stores the key itself, and a changed key ends every session at once.
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
@@ -45,22 +45,22 @@ final readonly class TesterSession
         return '' !== $this->cookieValue($request);
     }
 
-    public function isValid(ServerRequestInterface $request, string $token): bool
+    public function isValid(ServerRequestInterface $request, string $key): bool
     {
-        if ('' === $token || 1 !== preg_match('/^([1-9]\d{0,11})\.[0-9a-f]{64}$/D', $this->cookieValue($request), $match)) {
+        if ('' === $key || 1 !== preg_match('/^([1-9]\d{0,11})\.[0-9a-f]{64}$/D', $this->cookieValue($request), $match)) {
             return false;
         }
         $issued = (int) $match[1];
         $age = $this->now() - $issued;
 
-        return $age >= -self::CLOCK_SKEW && $age <= self::LIFETIME && hash_equals(self::sessionValue($token, $issued), $match[0]);
+        return $age >= -self::CLOCK_SKEW && $age <= self::LIFETIME && hash_equals(self::sessionValue($key, $issued), $match[0]);
     }
 
-    public function cookie(string $token, string $path): string
+    public function cookie(string $key, string $path): string
     {
         $now = $this->now();
 
-        return (string) new Cookie(self::COOKIE_NAME, self::sessionValue($token, $now), $now + self::LIFETIME, $path, null, true, true, false, Cookie::SAMESITE_LAX);
+        return (string) new Cookie(self::COOKIE_NAME, self::sessionValue($key, $now), $now + self::LIFETIME, $path, null, true, true, false, Cookie::SAMESITE_LAX);
     }
 
     /**
@@ -71,9 +71,9 @@ final readonly class TesterSession
         return (string) new Cookie(self::COOKIE_NAME, '', 1, $path, null, true, true, false, Cookie::SAMESITE_LAX);
     }
 
-    private static function sessionValue(string $token, int $issued): string
+    private static function sessionValue(string $key, int $issued): string
     {
-        return $issued.'.'.hash_hmac('sha256', 'inbox|'.$issued, $token);
+        return $issued.'.'.hash_hmac('sha256', 'inbox|'.$issued, $key);
     }
 
     private function cookieValue(ServerRequestInterface $request): string

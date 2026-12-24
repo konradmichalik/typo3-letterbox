@@ -110,6 +110,37 @@ final class ExternalAccessGuardTest extends TestCase
     }
 
     #[Test]
+    public function testerLinkKeyReplacesTheTokenForTheLinkAndTheSession(): void
+    {
+        $key = 'example-tester-link-key-0123456789abcdef';
+        $guard = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN, 'LETTERBOX_TESTER_LINK_KEY' => $key]);
+
+        self::assertSame(hash_hmac('sha256', 'tester-link', $key), $guard->testerLinkSecret());
+        self::assertSame($key, $guard->testerSessionKey());
+        self::assertSame(self::TOKEN, $guard->token());
+        self::assertTrue($guard->status()->active);
+    }
+
+    #[Test]
+    public function withoutTesterLinkKeyTheTokenKeepsKeyingTheLinkAndTheSession(): void
+    {
+        $guard = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN, 'LETTERBOX_TESTER_LINK_KEY' => '  ']);
+
+        self::assertSame(hash_hmac('sha256', 'tester-link', self::TOKEN), $guard->testerLinkSecret());
+        self::assertSame(self::TOKEN, $guard->testerSessionKey());
+    }
+
+    #[Test]
+    public function shortTesterLinkKeyClosesTheTesterInboxInsteadOfFallingBackToTheToken(): void
+    {
+        $guard = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN, 'LETTERBOX_TESTER_LINK_KEY' => substr(self::TOKEN, 0, 31)]);
+
+        self::assertSame('', $guard->testerLinkSecret());
+        self::assertSame('', $guard->testerSessionKey());
+        self::assertSame(self::TOKEN, $guard->token());
+    }
+
+    #[Test]
     public function httpIsRefused(): void
     {
         $guard = $this->guard(['LETTERBOX_EXTERNAL_ACCESS' => 'Production/Staging', 'LETTERBOX_ACCESS_TOKEN' => self::TOKEN]);

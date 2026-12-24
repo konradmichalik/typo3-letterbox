@@ -171,6 +171,25 @@ final class TesterInboxMiddlewareTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function rotatingTheTesterLinkKeyRevokesLinkAndSessionsButNotTheToken(): void
+    {
+        $this->append('In scope', 'anna@example.org');
+        $first = str_repeat('k', 40);
+        $second = str_repeat('l', 40);
+        $link = static fn (string $key): string => '/_letterbox/inbox?t='.hash_hmac('sha256', 'tester-link', $key);
+
+        $exchange = $this->send($this->middleware(self::TOKEN, $first), $link($first));
+        $cookie = ['letterbox_inbox' => $this->cookieAttributes($exchange)['letterbox_inbox']];
+
+        self::assertSame(303, $exchange->getStatusCode());
+        self::assertSame(200, $this->send($this->middleware(self::TOKEN, $first), '/_letterbox/inbox', $cookie)->getStatusCode());
+        self::assertSame(404, $this->send($this->middleware(self::TOKEN, $first), '/_letterbox/inbox?t='.$this->linkSecret())->getStatusCode(), 'the token derived link is dead once a key is set');
+        $this->assertClearedCookie($this->send($this->middleware(self::TOKEN, $second), '/_letterbox/inbox', $cookie));
+        self::assertSame(404, $this->send($this->middleware(self::TOKEN, $second), $link($first))->getStatusCode());
+        self::assertSame(303, $this->send($this->middleware(self::TOKEN, $second), $link($second))->getStatusCode());
+    }
+
+    #[Test]
     public function cookieAttributesAreLax(): void
     {
         $response = $this->send($this->middleware(), '/_letterbox/inbox?t='.$this->linkSecret());
@@ -579,9 +598,9 @@ final class TesterInboxMiddlewareTest extends FunctionalTestCase
         return ['letterbox_inbox' => $this->sessionValue()];
     }
 
-    private function middleware(string $token = self::TOKEN): TesterInboxMiddleware
+    private function middleware(string $token = self::TOKEN, string $linkKey = ''): TesterInboxMiddleware
     {
-        $variables = new EnvironmentVariables(['LETTERBOX_EXTERNAL_ACCESS' => 'Testing', 'LETTERBOX_ACCESS_TOKEN' => $token]);
+        $variables = new EnvironmentVariables(['LETTERBOX_EXTERNAL_ACCESS' => 'Testing', 'LETTERBOX_ACCESS_TOKEN' => $token, 'LETTERBOX_TESTER_LINK_KEY' => $linkKey]);
         $responseFactory = new ResponseFactory();
         $streamFactory = new StreamFactory();
 
