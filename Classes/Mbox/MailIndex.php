@@ -15,7 +15,7 @@ namespace KonradMichalik\Typo3Letterbox\Mbox;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use KonradMichalik\Typo3Letterbox\Domain\Model\Address;
+use KonradMichalik\Typo3Letterbox\Domain\Model\{Address, MailLink};
 use Throwable;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use UnexpectedValueException;
@@ -33,7 +33,7 @@ use function is_string;
  */
 final class MailIndex
 {
-    private const CACHE_VERSION = 'v10_';
+    private const CACHE_VERSION = 'v11_';
 
     /** @var array{fingerprint: string, entries: list<MessageIndexEntry>}|null the index of this request, newest first */
     private ?array $memo = null;
@@ -202,6 +202,7 @@ final class MailIndex
             array_map(static fn (Address $address): array => [$address->address, $address->name], $entry->to),
             array_map(static fn (Address $address): array => [$address->address, $address->name], $entry->cc),
             $entry->backendReset,
+            array_map(static fn (MailLink $link): array => [$link->url, $link->isPasswordReset], $entry->links),
         ];
     }
 
@@ -215,7 +216,7 @@ final class MailIndex
         $entries = [];
         try {
             foreach ($rows as $row) {
-                if (!is_array($row) || 16 !== count($row)) {
+                if (!is_array($row) || 17 !== count($row)) {
                     return null;
                 }
                 $entries[] = new MessageIndexEntry(
@@ -234,6 +235,7 @@ final class MailIndex
                     self::addressesFromRow($row[13]),
                     self::addressesFromRow($row[14]),
                     (bool) $row[15],
+                    self::linksFromRow($row[16]),
                 );
             }
         } catch (Throwable) {
@@ -273,6 +275,19 @@ final class MailIndex
         }
 
         return array_values(array_map(static fn (mixed $pair): Address => is_array($pair) ? new Address($pair[0], $pair[1]) : throw new UnexpectedValueException('Invalid address in the mail index.', 2093317548), $row));
+    }
+
+    /**
+     * @return list<MailLink>
+     */
+    private static function linksFromRow(mixed $row): array
+    {
+        if (!is_array($row)) {
+            throw new UnexpectedValueException('Invalid links in the mail index.', 1796463091);
+        }
+
+        // A malformed pair is a TypeError, which fromRows() turns into a rebuild of the index.
+        return array_values(array_map(static fn (array $pair): MailLink => new MailLink($pair[0], $pair[1]), $row));
     }
 
     private function cacheKey(): string

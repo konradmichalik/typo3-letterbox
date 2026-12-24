@@ -37,17 +37,15 @@ final readonly class MailJson
     }
 
     /**
-     * The same summary from the index, so a list never parses attachments. Only the links need the mail's bodies.
-     *
-     * @param list<MailLink> $links
+     * The same summary from the index alone, so a list never reads a mail from the mbox file.
      *
      * @return array<string, mixed>
      */
-    public function entrySummary(MessageIndexEntry $entry, array $links): array
+    public function entrySummary(MessageIndexEntry $entry): array
     {
         $from = '' === $entry->sender && '' === $entry->fromName ? null : new Address($entry->sender, $entry->fromName);
 
-        return self::shape($entry->id, $entry->messageId, $entry->date, $entry->subject, $from, $entry->to, $entry->cc, $entry->attachmentCount, $links);
+        return self::shape($entry->id, $entry->messageId, $entry->date, $entry->subject, $from, $entry->to, $entry->cc, $entry->attachmentCount, $entry->links);
     }
 
     /**

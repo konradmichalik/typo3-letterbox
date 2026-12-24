@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Letterbox\Mbox;
 
 use DateTimeImmutable;
-use KonradMichalik\Typo3Letterbox\Domain\Model\Address;
+use KonradMichalik\Typo3Letterbox\Domain\Model\{Address, MailLink};
 
 /**
  * MessageIndexEntry.
@@ -31,6 +31,7 @@ final readonly class MessageIndexEntry
      * @param list<Address>      $to
      * @param list<Address>      $cc
      * @param bool               $backendReset       the mail holds a link of the TYPO3 backend password reset, which the external surfaces hide
+     * @param list<MailLink>     $links              the links of the text and HTML part, so the API list never reads a mail
      */
     public function __construct(
         public MessageSpan $span,
@@ -48,10 +49,11 @@ final readonly class MessageIndexEntry
         public array $to = [],
         public array $cc = [],
         public bool $backendReset = false,
+        public array $links = [],
     ) {}
 
     public function withSpan(MessageSpan $span): self
     {
-        return new self($span, $this->id, $this->date, $this->sender, $this->fromName, $this->recipients, $this->recipientLabels, $this->recipientAddresses, $this->subject, $this->attachmentCount, $this->received, $this->messageId, $this->to, $this->cc, $this->backendReset);
+        return new self($span, $this->id, $this->date, $this->sender, $this->fromName, $this->recipients, $this->recipientLabels, $this->recipientAddresses, $this->subject, $this->attachmentCount, $this->received, $this->messageId, $this->to, $this->cc, $this->backendReset, $this->links);
     }
 }

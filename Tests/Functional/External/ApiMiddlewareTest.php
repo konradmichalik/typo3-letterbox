@@ -262,6 +262,23 @@ final class ApiMiddlewareTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function listAnswersTheLinksFromTheIndexWithoutReadingTheMails(): void
+    {
+        $this->appendRaw("To: anna@example.org\nSubject: Links\n\nSee https://example.org/aaa\n".str_repeat("filler\n", 12000));
+        $api = $this->middleware();
+        $this->get(MailRepository::class)->count(MailFilter::all());
+        // Same size and mtime, and the changed bytes sit outside the fingerprint tail, so the cached index stays valid.
+        $mtime = (int) filemtime($this->path);
+        $contents = (string) file_get_contents($this->path);
+        file_put_contents($this->path, str_replace('/aaa', '/bbb', $contents));
+        touch($this->path, $mtime);
+
+        $items = $this->json($this->send($api, '/_letterbox/api/v1/messages'))['items'];
+
+        self::assertSame('https://example.org/aaa', $items[0]['links'][0]['url']);
+    }
+
+    #[Test]
     public function listOverMailsWithLargeAttachmentsStaysWithinAMemoryBudget(): void
     {
         $attachment = chunk_split(base64_encode(random_bytes(6 * 1024 * 1024)), 76, "\n");
