@@ -1,6 +1,42 @@
 # Read by move-elevator/typo3-translation-validator, see .github/workflows/translations.yml
 orphans:
+  # Methods that take the key as their first argument and resolve it against locallang.xlf
+  translationHelperMethods:
+    - 'translate'
+    - 'redirectWithFlash'
   # Key globs that no scanner can resolve. Every entry needs a comment.
   suppressions:
     # Placeholder key from the template, nothing references it
     - 'extension.title'
+    # RetentionText::of() gets the translation as a callable
+    - 'inbox.retention*'
+    # MailDetail.html and MailList.html assemble the key from the tab, view, width, filter and severity name
+    - 'inbox.tab.*'
+    - 'inbox.view.*'
+    - 'inbox.width.*'
+    - 'inbox.filter.*'
+    - 'inbox.checks.severity.*'
+    # Index.html picks the key with f:if or takes it from the settings group
+    - 'inbox.inactive.group.*'
+    - 'inbox.inactive.on'
+    - 'inbox.inactive.off'
+    - 'inbox.link.copy*'
+    - 'access.connect.*'
+    # MailChecker::finding() builds 'check.<rule>' plus '.one' or '.other'
+    - 'check.*'
+    # ExternalAccessController translates 'access.reason.' plus the reason of ExternalAccessState
+    - 'access.reason.*'
+    # LetterboxStatus::status() builds 'status.<aspect>.title' and gets the other keys as arguments, takeover.by.<by> is built from the takeover record
+    - 'status.*'
+    - 'takeover.by.*'
+    # TesterInboxView passes every key to label() together with the language object, the keys live in locallang_tester.xlf
+    - 'page.*'
+    - 'search.*'
+    - 'list.*'
+    - 'row.*'
+    - 'pagination.*'
+    - 'detail.*'
+    - 'reset.*'
+    - 'links.*'
+    - 'attachments.*'
+    - 'notFound.*'
