@@ -24,6 +24,7 @@ Environment variables are set outside TYPO3, in the process environment of the w
 | [`LETTERBOX_ENABLE`](#letterbox_enable) | Overrides `enable` on one system |
 | [`LETTERBOX_EXTERNAL_ACCESS`](#letterbox_external_access) | The application context external access is allowed in |
 | [`LETTERBOX_ACCESS_TOKEN`](#letterbox_access_token) | Shared secret of the JSON API and the tester inbox |
+| [`LETTERBOX_TESTER_LINK_KEY`](#letterbox_tester_link_key) | Optional key of the tester link, to rotate it without touching the API token |
 
 The mailbox itself is the core mail setting [`MAIL/transport_mbox_file`](#mailtransport_mbox_file).
 
@@ -118,10 +119,18 @@ LETTERBOX_EXTERNAL_ACCESS=Production/Staging
 
 ## `LETTERBOX_ACCESS_TOKEN`
 
-The shared secret of the JSON API and the tester inbox, at least 32 characters. Without it, or when it is shorter, both stay off. Changing it revokes the tester link and every session for everyone.
+The shared secret of the JSON API and the tester inbox, at least 32 characters. Without it, or when it is shorter, both stay off. Changing it revokes the tester link and every session for everyone, unless [`LETTERBOX_TESTER_LINK_KEY`](#letterbox_tester_link_key) is set.
 
 ```bash
 LETTERBOX_ACCESS_TOKEN=$(openssl rand -hex 32)
+```
+
+## `LETTERBOX_TESTER_LINK_KEY`
+
+Optional. The key of the tester link and of the tester sessions, at least 32 characters. Unset, the tester link is derived from `LETTERBOX_ACCESS_TOKEN`. Set, the link is derived from this key instead, so changing it revokes the link and every tester session while API clients keep working. A value shorter than 32 characters closes the tester inbox, it never falls back to the token.
+
+```bash
+LETTERBOX_TESTER_LINK_KEY=$(openssl rand -hex 32)
 ```
 
 ## `MAIL/transport_mbox_file`

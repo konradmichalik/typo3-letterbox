@@ -51,10 +51,10 @@ web_environment:
 The link opens a read-only inbox with every caught mail, without a backend account, for 7 days per opening. To build the link without the backend:
 
 ```bash
-php -r 'echo hash_hmac("sha256", "tester-link", getenv("LETTERBOX_ACCESS_TOKEN")), PHP_EOL;'
+php -r 'echo hash_hmac("sha256", "tester-link", getenv("LETTERBOX_TESTER_LINK_KEY") ?: getenv("LETTERBOX_ACCESS_TOKEN")), PHP_EOL;'
 ```
 
-Append it as `<site URL>_letterbox/inbox?t=<link secret>`. Changing `LETTERBOX_ACCESS_TOKEN` revokes the link and every session for everyone. What the inbox shows and how it is protected: [Tester inbox](../background.md#tester-inbox).
+Append it as `<site URL>_letterbox/inbox?t=<link secret>`. Changing the key revokes the link and every session for everyone. To revoke it without breaking API clients, set [`LETTERBOX_TESTER_LINK_KEY`](../configuration.md#letterbox_tester_link_key) and change that value instead of the token. What the inbox shows and how it is protected: [Tester inbox](../background.md#tester-inbox).
 
 ## Read a mail in an end-to-end test
 

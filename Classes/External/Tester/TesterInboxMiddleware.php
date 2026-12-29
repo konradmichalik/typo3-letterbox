@@ -87,11 +87,11 @@ final readonly class TesterInboxMiddleware implements MiddlewareInterface
         if (!$this->guard->evaluate($request)->active) {
             return $this->view->notFound($request);
         }
-        $token = $this->guard->token();
+        $sessionKey = $this->guard->testerSessionKey();
         if ([] === $segments && null !== ($request->getQueryParams()[self::TOKEN_PARAMETER] ?? null)) {
-            return $this->exchange($request, $token, $this->guard->testerLinkSecret(), $basePath);
+            return $this->exchange($request, $sessionKey, $this->guard->testerLinkSecret(), $basePath);
         }
-        if (!$this->session->isValid($request, $token)) {
+        if (!$this->session->isValid($request, $sessionKey)) {
             $notFound = $this->view->notFound($request);
 
             return $this->session->hasCookie($request) ? $notFound->withAddedHeader('Set-Cookie', $this->session->expiredCookie($basePath)) : $notFound;
@@ -174,7 +174,7 @@ final readonly class TesterInboxMiddleware implements MiddlewareInterface
      * The link carries the derived link secret, never the token. It leaves the address bar right away: the redirect
      * target carries no query at all.
      */
-    private function exchange(ServerRequestInterface $request, string $token, string $linkSecret, string $basePath): ResponseInterface
+    private function exchange(ServerRequestInterface $request, string $sessionKey, string $linkSecret, string $basePath): ResponseInterface
     {
         $given = $request->getQueryParams()[self::TOKEN_PARAMETER];
         if ('' === $linkSecret || !is_string($given) || !hash_equals($linkSecret, $given)) {
@@ -183,7 +183,7 @@ final readonly class TesterInboxMiddleware implements MiddlewareInterface
 
         return $this->responseFactory->createResponse(303)
             ->withHeader('Location', $basePath)
-            ->withAddedHeader('Set-Cookie', $this->session->cookie($token, $basePath));
+            ->withAddedHeader('Set-Cookie', $this->session->cookie($sessionKey, $basePath));
     }
 
     private function list(ServerRequestInterface $request, string $basePath): ResponseInterface
