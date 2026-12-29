@@ -37,7 +37,7 @@
 		"typo3/cms-backend": "^13.4 || ^14.0",
 		"typo3/cms-core": "^13.4 || ^14.0",
 		"typo3/cms-frontend": "^13.4 || ^14.0",
-		"zbateson/mail-mime-parser": "^4.0.8"
+		"zbateson/mail-mime-parser": "^4.0.9"
 	},
 	"require-dev": {
 		"ext-posix": "*",
