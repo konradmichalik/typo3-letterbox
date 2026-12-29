@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Letterbox\Tests\Unit\Mbox;
 
+use KonradMichalik\Typo3Letterbox\Domain\Model\MailLink;
 use KonradMichalik\Typo3Letterbox\Mbox\{MailIndex, Mailbox, MboxFormat, MessageIndexEntry, MessageParser};
 use KonradMichalik\Typo3Letterbox\Tests\Unit\Mbox\Fixtures\ExtMboxFixture;
 use PHPUnit\Framework\Attributes\Test;
@@ -64,16 +65,17 @@ final class MailIndexTest extends TestCase
     #[Test]
     public function theCacheHoldsPlainArraysThatRestoreTheSameEntries(): void
     {
-        file_put_contents($this->path, ExtMboxFixture::contents()."From a@example.org Wed Oct  7 10:42:00 2026\nDate: Fri, 1 Jan 2016 00:00:00 +0000\nFrom: \"Shop\" <shop@example.org>\nTo: Anna <anna@example.org>\nCc: b@example.org\nSubject: Last\n\nbody\n\n");
+        file_put_contents($this->path, ExtMboxFixture::contents()."From a@example.org Wed Oct  7 10:42:00 2026\nDate: Fri, 1 Jan 2016 00:00:00 +0000\nFrom: \"Shop\" <shop@example.org>\nTo: Anna <anna@example.org>\nCc: b@example.org\nSubject: Last\n\nbody https://example.org/reset?tx_felogin_login[hash]=abc\n\n");
         $cache = new VariableFrontend('letterbox_test', $this->memoryBackend());
 
         $built = $this->index($cache)->entries();
-        $stored = $cache->get('v10_'.hash('sha256', $this->path));
+        $stored = $cache->get('v11_'.hash('sha256', $this->path));
         $restored = $this->index($cache)->entries();
 
         self::assertIsArray($stored);
         self::assertStringNotContainsString('O:', serialize($stored['entries']));
         self::assertEquals($built, $restored);
+        self::assertEquals([new MailLink('https://example.org/reset?tx_felogin_login[hash]=abc', true)], $restored[0]->links);
         self::assertSame('2016-01-01T00:00:00+00:00', $restored[0]->date?->format(\DATE_ATOM));
         self::assertSame('2026-10-07 10:42:00 UTC', $restored[0]->received?->format('Y-m-d H:i:s e'));
     }

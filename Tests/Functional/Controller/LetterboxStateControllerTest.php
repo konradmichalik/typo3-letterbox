@@ -80,7 +80,7 @@ final class LetterboxStateControllerTest extends FunctionalTestCase
         self::assertSame(204, $response->getStatusCode());
         self::assertSame('', (string) $response->getBody());
         self::assertSame('no-store', $response->getHeaderLine('Cache-Control'));
-        self::assertFalse($this->get(CacheManager::class)->getCache('typo3_letterbox_index')->get('v10_'.hash('sha256', $this->path)), 'the index is neither built nor cached');
+        self::assertFalse($this->get(CacheManager::class)->getCache('typo3_letterbox_index')->get('v11_'.hash('sha256', $this->path)), 'the index is neither built nor cached');
     }
 
     #[Test]
@@ -106,7 +106,7 @@ final class LetterboxStateControllerTest extends FunctionalTestCase
         self::assertStringContainsString('toolbar-item-badge', $data['item']);
         self::assertIsString($data['dropDown']);
         self::assertStringContainsString('Newer', $data['dropDown']);
-        self::assertNotFalse($this->get(CacheManager::class)->getCache('typo3_letterbox_index')->get('v10_'.hash('sha256', $this->path)), 'the cache key the 204 test checks is the one the index uses');
+        self::assertNotFalse($this->get(CacheManager::class)->getCache('typo3_letterbox_index')->get('v11_'.hash('sha256', $this->path)), 'the cache key the 204 test checks is the one the index uses');
     }
 
     #[Test]

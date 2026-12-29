@@ -109,6 +109,8 @@ final readonly class MessageParser
         $recipients = array_map(strval(...), array_keys($names));
 
         $from = $this->addresses($message, 'From')[0] ?? new Address('');
+        // Reads every mail whatever its size: a skipped mail would hand a reset link out. Attachments stay undecoded.
+        $links = $this->links($raw);
 
         return new MessageIndexEntry(
             $span,
@@ -125,7 +127,8 @@ final readonly class MessageParser
             $message->getHeaderValue('Message-ID') ?? '',
             $listed['To'],
             $listed['Cc'],
-            $this->hasBackendResetLink($raw),
+            $this->hasBackendResetLink($links),
+            $links,
         );
     }
 
@@ -257,11 +260,11 @@ final readonly class MessageParser
     }
 
     /**
-     * Reads every mail whatever its size: a skipped mail would hand the reset link out. Attachments stay undecoded.
+     * @param list<MailLink> $links
      */
-    private function hasBackendResetLink(string $raw): bool
+    private function hasBackendResetLink(array $links): bool
     {
-        foreach ($this->links($raw) as $link) {
+        foreach ($links as $link) {
             if (self::isBackendPasswordReset($link->url)) {
                 return true;
             }
