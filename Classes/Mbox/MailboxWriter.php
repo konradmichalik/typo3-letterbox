@@ -50,8 +50,6 @@ final readonly class MailboxWriter
                 $written = fwrite($handle, $entry);
             } finally {
                 fclose($handle);
-                // PHP before 8.3 keeps the size from before the write, and the next span check would call it stale.
-                clearstatcache(true, $this->path);
             }
 
             if (strlen($entry) !== $written) {

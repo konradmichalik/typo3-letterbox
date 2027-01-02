@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b831fa36496a4cd8bede4fc32d9d8686",
+    "content-hash": "246b974c781646f334236d917bd26722",
     "packages": [],
     "packages-dev": [
         {
@@ -7273,7 +7273,7 @@
     "platform": {},
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.2"
+        "php": "8.3"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

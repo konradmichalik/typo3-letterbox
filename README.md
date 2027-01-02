@@ -34,7 +34,7 @@ Test systems must not send real mails to real people, but testers need to see wh
 ### Requirements
 
 - TYPO3 13.4 LTS or 14.x
-- PHP 8.2, 8.3, 8.4, 8.5, or 8.6
+- PHP 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 
