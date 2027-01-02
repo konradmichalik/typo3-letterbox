@@ -404,9 +404,9 @@ final class MailHtmlDocumentTest extends TestCase
     #[Test]
     public function styleEndTagsAreEscapedAndHeadStylesKept(): void
     {
-        $doc = (new MailHtmlDocument())->build($this->mailWithHtml('<html><head><style>p{color:red}</style ></head><body><p>x</p></body></html>'));
+        $doc = (new MailHtmlDocument())->build($this->mailWithHtml('<html><head><style>p{color:red}</stylex></style></head><body><p>x</p></body></html>'));
 
-        self::assertStringContainsString('<style>p{color:red}\3C /style >', $doc);
+        self::assertStringContainsString('<style>p{color:red}\3C /stylex></style>', $doc);
     }
 
     #[Test]
