@@ -36,18 +36,18 @@ use function strlen;
  */
 final readonly class MailHtmlDocument
 {
-    private const MAX_BYTES = 2097152;
-    private const MAX_ELEMENTS = 50000;
-    private const IMG_SRC_BLOCKED = 'data:';
+    private const int MAX_BYTES = 2097152;
+    private const int MAX_ELEMENTS = 50000;
+    private const string IMG_SRC_BLOCKED = 'data:';
     // The only widening remote mode allows: images over HTTPS. No script, frame, connect or font sources, ever.
-    private const IMG_SRC_REMOTE = 'data: https:';
+    private const string IMG_SRC_REMOTE = 'data: https:';
     // Canvas in a light color scheme is white, so the frame never shows a transparent surface. The fade-in is
     // progressive enhancement: without the media query the content is visible at once.
-    private const SHELL_STYLE = 'html{background-color:Canvas;color-scheme:light}@media (prefers-reduced-motion:no-preference){@keyframes letterbox-fade-in{from{opacity:0}}body{animation:letterbox-fade-in .2s ease-out}}';
-    private const SHELL_SUFFIX = '</body></html>';
+    private const string SHELL_STYLE = 'html{background-color:Canvas;color-scheme:light}@media (prefers-reduced-motion:no-preference){@keyframes letterbox-fade-in{from{opacity:0}}body{animation:letterbox-fade-in .2s ease-out}}';
+    private const string SHELL_SUFFIX = '</body></html>';
     // SVG set and animate could swap a link target at runtime, past LinkTargets.
-    private const REMOVED_TAGS = ['script', 'xmp', 'plaintext', 'noembed', 'noframes', 'iframe', 'object', 'embed', 'link', 'base', 'meta', 'set', 'animate'];
-    private const WRAPPER_TAGS = ['html', 'head', 'body'];
+    private const array REMOVED_TAGS = ['script', 'xmp', 'plaintext', 'noembed', 'noframes', 'iframe', 'object', 'embed', 'link', 'base', 'meta', 'set', 'animate'];
+    private const array WRAPPER_TAGS = ['html', 'head', 'body'];
     /** @var WeakMap<Mail, array{HTML5, DOMDocument}|false> one parse per mail, shared by the read-only callers */
     private WeakMap $parsed;
 

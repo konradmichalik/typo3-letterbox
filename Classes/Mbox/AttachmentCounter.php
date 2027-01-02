@@ -28,9 +28,9 @@ use function strlen;
  */
 final class AttachmentCounter
 {
-    private const MAX_PARTS = 500;
-    private const MAX_DEPTH = 10;
-    private const TOKEN = '[A-Za-z0-9!#$%&\'*+.^_`|~-]+';
+    private const int MAX_PARTS = 500;
+    private const int MAX_DEPTH = 10;
+    private const string TOKEN = '[A-Za-z0-9!#$%&\'*+.^_`|~-]+';
 
     private int $parts = 0;
 

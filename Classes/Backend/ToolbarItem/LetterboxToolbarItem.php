@@ -43,8 +43,8 @@ final class LetterboxToolbarItem implements ToolbarItemInterface, RequestAwareTo
 {
     use LoggerAwareTrait;
 
-    private const PACKAGE = 'konradmichalik/typo3-letterbox';
-    private const LATEST_MAILS = 5;
+    private const string PACKAGE = 'konradmichalik/typo3-letterbox';
+    private const int LATEST_MAILS = 5;
 
     private ServerRequestInterface $request;
 

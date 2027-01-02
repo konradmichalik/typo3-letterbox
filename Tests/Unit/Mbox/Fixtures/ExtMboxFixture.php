@@ -26,7 +26,7 @@ use function sprintf;
  */
 final class ExtMboxFixture
 {
-    public const SUBJECTS = ['First', 'Second', 'Third'];
+    public const array SUBJECTS = ['First', 'Second', 'Third'];
 
     public static function contents(): string
     {

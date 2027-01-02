@@ -34,8 +34,8 @@ use function sprintf;
 #[AsCommand(name: 'letterbox:testmails:send', description: 'Send test mails through the configured mail transport')]
 final class SendTestMailsCommand extends Command
 {
-    private const MAX_COUNT = 100;
-    private const INLINE_IMAGE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    private const int MAX_COUNT = 100;
+    private const string INLINE_IMAGE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
     public function __construct(private readonly MailerInterface $mailer)
     {

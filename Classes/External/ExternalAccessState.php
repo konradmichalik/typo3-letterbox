@@ -20,13 +20,13 @@ namespace KonradMichalik\Typo3Letterbox\External;
  */
 final readonly class ExternalAccessState
 {
-    public const SETTING_OFF = 'setting_off';
-    public const ENV_MISSING = 'env_missing';
-    public const ENV_CONTEXT_MISMATCH = 'env_context_mismatch';
-    public const PRODUCTION = 'production';
-    public const TRANSPORT_NOT_LETTERBOX = 'transport_not_letterbox';
-    public const TOKEN_MISSING = 'token_missing';
-    public const HTTPS_REQUIRED = 'https_required';
+    public const string SETTING_OFF = 'setting_off';
+    public const string ENV_MISSING = 'env_missing';
+    public const string ENV_CONTEXT_MISMATCH = 'env_context_mismatch';
+    public const string PRODUCTION = 'production';
+    public const string TRANSPORT_NOT_LETTERBOX = 'transport_not_letterbox';
+    public const string TOKEN_MISSING = 'token_missing';
+    public const string HTTPS_REQUIRED = 'https_required';
 
     /** Active only without a single reason against it, so no state can be active and refused at once. */
     public bool $active;

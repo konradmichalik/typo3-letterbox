@@ -27,7 +27,7 @@ use function is_string;
  */
 final class ReadState
 {
-    private const MAX_IDS = 2000;
+    private const int MAX_IDS = 2000;
 
     /**
      * @return list<string>

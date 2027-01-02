@@ -30,14 +30,14 @@ use TYPO3\CMS\Core\Information\Typo3Version;
  */
 final readonly class InactiveScreen
 {
-    public const SNIPPET = <<<'PHP'
+    public const string SNIPPET = <<<'PHP'
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['dsn'] = '';
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport'] = \KonradMichalik\Typo3Letterbox\Mail\LetterboxTransport::class;
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = '/var/www/mbox/mails.mbox';
         PHP;
 
     // The core Settings module, "tools_toolssettings" in v13 and an alias of "system_settings" in v14.
-    private const SETTINGS_ROUTE = 'tools_toolssettings';
+    private const string SETTINGS_ROUTE = 'tools_toolssettings';
 
     public function __construct(
         private ExtensionSettings $extensionSettings,

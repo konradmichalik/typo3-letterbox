@@ -22,8 +22,8 @@ use KonradMichalik\Typo3Letterbox\Configuration\ExtensionSettings;
  */
 final readonly class RetentionSettings
 {
-    public const DEFAULT_MAX_MESSAGES = 500;
-    public const DEFAULT_MAX_AGE_DAYS = 30;
+    public const int DEFAULT_MAX_MESSAGES = 500;
+    public const int DEFAULT_MAX_AGE_DAYS = 30;
 
     /**
      * @param int $maxMessages 0 keeps any number of mails

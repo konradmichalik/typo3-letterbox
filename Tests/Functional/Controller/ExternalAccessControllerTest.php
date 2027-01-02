@@ -40,7 +40,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 #[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class ExternalAccessControllerTest extends FunctionalTestCase
 {
-    private const TOKEN = 'example-access-token-0123456789abcdef';
+    private const string TOKEN = 'example-access-token-0123456789abcdef';
 
     protected array $testExtensionsToLoad = [
         'typo3_letterbox',

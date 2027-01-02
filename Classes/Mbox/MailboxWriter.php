@@ -113,7 +113,6 @@ final readonly class MailboxWriter
                 throw new RuntimeException(sprintf('Cannot open mailbox "%s" for writing.', $this->path), 1796463074);
             }
             fclose($handle);
-            clearstatcache(true, $this->path);
         });
     }
 

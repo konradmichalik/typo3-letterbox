@@ -25,7 +25,7 @@ use TYPO3\CMS\Core\Http\{Response, ResponseFactory, StreamFactory};
  */
 final class ExternalResponsesTest extends TestCase
 {
-    private const POLICY_HEADERS = [
+    private const array POLICY_HEADERS = [
         'Cache-Control' => 'no-store, private',
         'Vary' => 'Authorization, Cookie, X-Letterbox-Token',
         'X-Robots-Tag' => 'noindex',

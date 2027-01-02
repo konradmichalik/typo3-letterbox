@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class TransportTakeoverTest extends TestCase
 {
-    private const VAR_PATH = '/var/www/html/var';
+    private const string VAR_PATH = '/var/www/html/var';
 
     #[Test]
     #[DataProvider('switchStates')]

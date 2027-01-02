@@ -29,11 +29,11 @@ use function is_string;
  */
 final readonly class MailListView
 {
-    private const ROUTE_INDEX = 'system_letterbox';
-    private const ROUTE_SHOW = 'system_letterbox.show';
-    private const ROUTE_PREVIEW = 'system_letterbox.preview';
-    private const ROUTE_DELETE = 'system_letterbox.delete';
-    private const ROUTE_MARK_ALL_READ = 'system_letterbox.markAllRead';
+    private const string ROUTE_INDEX = 'system_letterbox';
+    private const string ROUTE_SHOW = 'system_letterbox.show';
+    private const string ROUTE_PREVIEW = 'system_letterbox.preview';
+    private const string ROUTE_DELETE = 'system_letterbox.delete';
+    private const string ROUTE_MARK_ALL_READ = 'system_letterbox.markAllRead';
 
     public function __construct(
         private UriBuilder $uriBuilder,

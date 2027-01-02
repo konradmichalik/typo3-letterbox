@@ -27,7 +27,7 @@ use function strlen;
  */
 final readonly class Mailbox
 {
-    private const FINGERPRINT_TAIL_BYTES = 65536;
+    private const int FINGERPRINT_TAIL_BYTES = 65536;
 
     public function __construct(
         private string $path,

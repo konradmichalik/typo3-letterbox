@@ -31,7 +31,7 @@ use TYPO3\CMS\Core\Http\{NormalizedParams, ServerRequestFactory};
 #[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class, 'transport_mbox_file' => '/tmp/m.mbox']])]
 final class ExternalAccessGuardTest extends TestCase
 {
-    private const TOKEN = 'example-access-token-0123456789abcdef';
+    private const string TOKEN = 'example-access-token-0123456789abcdef';
 
     #[Test]
     public function activeWithMatchingContextAndToken(): void

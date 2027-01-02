@@ -27,8 +27,8 @@ use function strlen;
  */
 final class MailHtmlDocumentTest extends TestCase
 {
-    private const SHELL = '<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'"><meta name="referrer" content="no-referrer"><style>';
-    private const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
+    private const string SHELL = '<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'"><meta name="referrer" content="no-referrer"><style>';
+    private const string CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
 
     #[Test]
     public function documentStartsWithCspAndDropsBaseAndRefresh(): void

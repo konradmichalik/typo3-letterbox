@@ -36,9 +36,9 @@ use function sprintf;
  */
 final readonly class TesterInboxView
 {
-    private const LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang_tester.xlf:';
-    private const PATHS = 'EXT:typo3_letterbox/Resources/Private/Tester/';
-    private const LABELS = [
+    private const string LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang_tester.xlf:';
+    private const string PATHS = 'EXT:typo3_letterbox/Resources/Private/Tester/';
+    private const array LABELS = [
         'brand' => 'page.brand',
         'notDelivered' => 'page.notDelivered',
         'notDeliveredHint' => 'page.notDeliveredHint',

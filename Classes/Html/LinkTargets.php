@@ -28,8 +28,8 @@ use function in_array;
 final class LinkTargets
 {
     // SVG links carry their target in href or the older xlink:href.
-    private const ATTRIBUTES = ['href', 'xlink:href'];
-    private const SCHEMES = ['http', 'https', 'mailto', 'tel', 'cid'];
+    private const array ATTRIBUTES = ['href', 'xlink:href'];
+    private const array SCHEMES = ['http', 'https', 'mailto', 'tel', 'cid'];
 
     public static function secure(DOMElement $link): void
     {

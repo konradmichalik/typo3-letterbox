@@ -41,9 +41,9 @@ class RecentMailsWidget implements WidgetInterface, RequestAwareWidgetInterface,
 {
     use LoggerAwareTrait;
 
-    private const PACKAGE = 'konradmichalik/typo3-letterbox';
-    private const DASHBOARD_PACKAGE = 'typo3/cms-dashboard';
-    private const LATEST_MAILS = 6;
+    private const string PACKAGE = 'konradmichalik/typo3-letterbox';
+    private const string DASHBOARD_PACKAGE = 'typo3/cms-dashboard';
+    private const int LATEST_MAILS = 6;
 
     private ServerRequestInterface $request;
 
