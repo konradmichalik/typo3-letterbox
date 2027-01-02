@@ -37,11 +37,11 @@ use function strlen;
  */
 final class ReceiveCommand extends Command
 {
-    public const NAME = 'letterbox:receive';
+    public const string NAME = 'letterbox:receive';
     public const MAX_BYTES = 25 * 1024 * 1024;
 
-    private const EXIT_INVALID_INPUT = 1;
-    private const EXIT_MAILBOX_UNAVAILABLE = 2;
+    private const int EXIT_INVALID_INPUT = 1;
+    private const int EXIT_MAILBOX_UNAVAILABLE = 2;
 
     public function __construct(
         private readonly MailboxLock $lock,

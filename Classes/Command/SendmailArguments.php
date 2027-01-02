@@ -28,7 +28,7 @@ final readonly class SendmailArguments
     /**
      * Option letters of sendmail that take a value, attached (-fsender) or as the next argument (-f sender).
      */
-    private const VALUE_OPTIONS = 'BbCdeFfhLMNOopRrVX';
+    private const string VALUE_OPTIONS = 'BbCdeFfhLMNOopRrVX';
 
     /**
      * @param list<string> $recipients

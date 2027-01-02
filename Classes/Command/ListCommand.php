@@ -35,8 +35,8 @@ use function sprintf;
 #[AsCommand(name: 'letterbox:list', description: 'List the caught mails, newest first')]
 final class ListCommand extends AbstractMailboxCommand
 {
-    private const MAX_LIMIT = 500;
-    private const SUBJECT_WIDTH = 60;
+    private const int MAX_LIMIT = 500;
+    private const int SUBJECT_WIDTH = 60;
 
     protected function configure(): void
     {

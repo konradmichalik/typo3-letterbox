@@ -28,12 +28,12 @@ use function strlen;
  */
 final readonly class MessageParser
 {
-    public const ENVELOPE_HEADER = 'X-Letterbox-Envelope-To';
-    public const URL_PATTERN = '#https?://[^\s<>"\']+#i';
-    public const URL_TRAILING_PUNCTUATION = '.,;:!?)]}';
-    private const READ_CHUNK_BYTES = 65536;
+    public const string ENVELOPE_HEADER = 'X-Letterbox-Envelope-To';
+    public const string URL_PATTERN = '#https?://[^\s<>"\']+#i';
+    public const string URL_TRAILING_PUNCTUATION = '.,;:!?)]}';
+    private const int READ_CHUNK_BYTES = 65536;
     // The route path below BE.entryPoint, which can be another path or a host of its own.
-    private const BACKEND_RESET_PATH = '/login/password-reset/validate';
+    private const string BACKEND_RESET_PATH = '/login/password-reset/validate';
 
     private MailMimeParser $parser;
 

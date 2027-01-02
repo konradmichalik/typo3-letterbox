@@ -56,17 +56,17 @@ use function is_string;
 #[AsController]
 final readonly class InboxController
 {
-    private const MODULE = 'system_letterbox';
-    private const TOKEN_FORM = 'letterbox';
+    private const string MODULE = 'system_letterbox';
+    private const string TOKEN_FORM = 'letterbox';
     // TYPO3 reads a body field named "token" as the backend route token, so the form token needs its own name.
-    private const TOKEN_FIELD = 'letterboxToken';
-    private const CLEAR_FORM_ID = 'letterbox-clear-form';
-    private const LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang.xlf:';
-    private const DEFAULT_MAILS_PER_PAGE = 10;
-    private const PAGE_LINKS = 5;
+    private const string TOKEN_FIELD = 'letterboxToken';
+    private const string CLEAR_FORM_ID = 'letterbox-clear-form';
+    private const string LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang.xlf:';
+    private const int DEFAULT_MAILS_PER_PAGE = 10;
+    private const int PAGE_LINKS = 5;
     // inbox.js asks for one region of the page with this header and swaps it in place.
-    private const FRAGMENT_HEADER = 'X-Letterbox-Fragment';
-    private const PREVIEW_POLICY = "default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-popups allow-popups-to-escape-sandbox";
+    private const string FRAGMENT_HEADER = 'X-Letterbox-Fragment';
+    private const string PREVIEW_POLICY = "default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-popups allow-popups-to-escape-sandbox";
 
     public function __construct(
         private ModuleTemplateFactory $moduleTemplateFactory,

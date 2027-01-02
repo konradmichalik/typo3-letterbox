@@ -28,7 +28,7 @@ use function strlen;
  */
 final class ShowCommandTest extends MailboxCommandTestCase
 {
-    private const END_OF_OUTPUT = '<end of output>';
+    private const string END_OF_OUTPUT = '<end of output>';
 
     #[Test]
     public function printsTheTextPartByDefault(): void

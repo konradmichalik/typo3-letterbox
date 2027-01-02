@@ -32,14 +32,14 @@ use function is_string;
  */
 final class TransportTakeover
 {
-    public const KEY = 'transport_letterbox_takeover';
-    public const ENVIRONMENT_VARIABLE = 'LETTERBOX_ENABLE';
-    public const BY_SETTING = 'setting';
-    public const BY_ENVIRONMENT = 'env';
+    public const string KEY = 'transport_letterbox_takeover';
+    public const string ENVIRONMENT_VARIABLE = 'LETTERBOX_ENABLE';
+    public const string BY_SETTING = 'setting';
+    public const string BY_ENVIRONMENT = 'env';
 
-    private const ON = ['1', 'true', 'on'];
-    private const OFF = ['0', 'false', 'off'];
-    private const MAILBOX = '/letterbox/mails.mbox';
+    private const array ON = ['1', 'true', 'on'];
+    private const array OFF = ['0', 'false', 'off'];
+    private const string MAILBOX = '/letterbox/mails.mbox';
 
     /**
      * Who switches Letterbox on, or null when it stays off. A recognised environment value wins over the setting.

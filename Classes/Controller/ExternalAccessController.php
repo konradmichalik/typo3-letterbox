@@ -41,9 +41,9 @@ use function sprintf;
 #[AsController]
 final readonly class ExternalAccessController
 {
-    private const INBOX_ROUTE = 'system_letterbox';
-    private const LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang.xlf:';
-    private const CSS_FILE = 'EXT:typo3_letterbox/Resources/Public/Css/inbox.css';
+    private const string INBOX_ROUTE = 'system_letterbox';
+    private const string LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang.xlf:';
+    private const string CSS_FILE = 'EXT:typo3_letterbox/Resources/Public/Css/inbox.css';
 
     public function __construct(
         private ModuleTemplateFactory $moduleTemplateFactory,

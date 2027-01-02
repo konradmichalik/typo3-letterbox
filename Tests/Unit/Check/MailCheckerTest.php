@@ -27,7 +27,7 @@ use function count;
  */
 final class MailCheckerTest extends TestCase
 {
-    private const FULL_HTML = '<!DOCTYPE html><html lang="en"><head><title>t</title></head><body><p>Hi</p></body></html>';
+    private const string FULL_HTML = '<!DOCTYPE html><html lang="en"><head><title>t</title></head><body><p>Hi</p></body></html>';
 
     #[Test]
     public function cleanMailHasNoFindings(): void

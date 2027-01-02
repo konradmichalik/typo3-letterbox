@@ -38,12 +38,12 @@ use function strlen;
  */
 final readonly class ApiMiddleware implements MiddlewareInterface
 {
-    public const PATH_PREFIX = '_letterbox/api/v1';
-    private const CSP = "default-src 'none'; frame-ancestors 'none'";
-    private const DEFAULT_LIMIT = 20;
-    private const MAX_LIMIT = 100;
-    private const MAX_OFFSET = 1_000_000;
-    private const ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    public const string PATH_PREFIX = '_letterbox/api/v1';
+    private const string CSP = "default-src 'none'; frame-ancestors 'none'";
+    private const int DEFAULT_LIMIT = 20;
+    private const int MAX_LIMIT = 100;
+    private const int MAX_OFFSET = 1_000_000;
+    private const string ID_PATTERN = '/^[0-9a-f]{32}$/D';
 
     public function __construct(
         private ExternalAccessGuard $guard,

@@ -30,11 +30,11 @@ use function strlen;
  */
 final readonly class ExternalAccessGuard
 {
-    public const ENV_ACCESS = 'LETTERBOX_EXTERNAL_ACCESS';
-    public const ENV_TOKEN = 'LETTERBOX_ACCESS_TOKEN';
-    public const ENV_TESTER_LINK_KEY = 'LETTERBOX_TESTER_LINK_KEY';
-    public const MIN_TOKEN_LENGTH = 32;
-    private const ROOT_PRODUCTION = 'Production';
+    public const string ENV_ACCESS = 'LETTERBOX_EXTERNAL_ACCESS';
+    public const string ENV_TOKEN = 'LETTERBOX_ACCESS_TOKEN';
+    public const string ENV_TESTER_LINK_KEY = 'LETTERBOX_TESTER_LINK_KEY';
+    public const int MIN_TOKEN_LENGTH = 32;
+    private const string ROOT_PRODUCTION = 'Production';
 
     public function __construct(
         private EnvironmentVariables $environment,

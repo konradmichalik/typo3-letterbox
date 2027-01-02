@@ -31,7 +31,7 @@ use function is_string;
 #[AsCommand(name: 'letterbox:show', description: 'Print one part of a caught mail')]
 final class ShowCommand extends AbstractMailboxCommand
 {
-    private const PARTS = ['text', 'html', 'source', 'headers'];
+    private const array PARTS = ['text', 'html', 'source', 'headers'];
 
     protected function configure(): void
     {

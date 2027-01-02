@@ -29,7 +29,7 @@ use function is_string;
  */
 final class TransportSummary
 {
-    private const BUILT_IN = ['smtp', 'sendmail', 'mbox', 'null'];
+    private const array BUILT_IN = ['smtp', 'sendmail', 'mbox', 'null'];
 
     /**
      * @param array<string, mixed> $mail the MAIL section of TYPO3_CONF_VARS

@@ -31,7 +31,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  */
 final class ReceiveCommandTest extends MailboxCommandTestCase
 {
-    private const MESSAGE = "From: Shop <shop@example.org>\r\nTo: anna@example.org\r\nSubject: Receipt\r\n\r\nThanks\r\n";
+    private const string MESSAGE = "From: Shop <shop@example.org>\r\nTo: anna@example.org\r\nSubject: Receipt\r\n\r\nThanks\r\n";
 
     /** @var list<string>|null */
     private ?array $argv = null;

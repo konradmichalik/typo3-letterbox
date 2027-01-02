@@ -11,7 +11,7 @@ description: Catches TYPO3 mails in an mbox file and shows them in the backend, 
 extension_key: typo3_letterbox
 functional_tests: true
 icon_file: Extension.svg
-php_min: '8.2'
+php_min: '8.3'
 php_namespace: KonradMichalik\Typo3Letterbox
 repository_name: typo3-letterbox
 ter_publish: true

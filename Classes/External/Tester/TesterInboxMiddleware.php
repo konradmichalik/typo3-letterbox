@@ -36,19 +36,19 @@ use function strlen;
  */
 final readonly class TesterInboxMiddleware implements MiddlewareInterface
 {
-    public const PATH_PREFIX = '_letterbox/inbox';
-    public const TOKEN_PARAMETER = 't';
-    public const REMOTE_PARAMETER = 'images';
-    private const CSP_HEAD = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:";
-    private const CSP_TAIL = "; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
-    private const CSP = self::CSP_HEAD.self::CSP_TAIL;
+    public const string PATH_PREFIX = '_letterbox/inbox';
+    public const string TOKEN_PARAMETER = 't';
+    public const string REMOTE_PARAMETER = 'images';
+    private const string CSP_HEAD = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:";
+    private const string CSP_TAIL = "; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+    private const string CSP = self::CSP_HEAD.self::CSP_TAIL;
     // The detail page of one mail with its remote images: the sandboxed srcdoc frame inherits this policy. The frame
     // document itself still allows images over HTTPS only.
-    private const CSP_REMOTE_IMAGES = self::CSP_HEAD.' https:'.self::CSP_TAIL;
-    private const PER_PAGE = 20;
-    private const MAX_QUERY_LENGTH = 200;
-    private const ID_PATTERN = '/^[0-9a-f]{32}$/D';
-    private const INDEX_PATTERN = '/^(?:0|[1-9]\d{0,5})$/D';
+    private const string CSP_REMOTE_IMAGES = self::CSP_HEAD.' https:'.self::CSP_TAIL;
+    private const int PER_PAGE = 20;
+    private const int MAX_QUERY_LENGTH = 200;
+    private const string ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    private const string INDEX_PATTERN = '/^(?:0|[1-9]\d{0,5})$/D';
 
     public function __construct(
         private ExternalAccessGuard $guard,

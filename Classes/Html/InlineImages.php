@@ -33,10 +33,10 @@ use function strlen;
  */
 final class InlineImages
 {
-    private const MAX_UNRESOLVED = 20;
-    private const INLINE_IMAGE_PATTERN = '#^image/(png|jpe?g|gif|webp|svg\+xml)$#iD';
-    private const CLASS_PREFIX = 'letterbox-cid-';
-    private const REPEATED_COPY_BYTES = 5242880;
+    private const int MAX_UNRESOLVED = 20;
+    private const string INLINE_IMAGE_PATTERN = '#^image/(png|jpe?g|gif|webp|svg\+xml)$#iD';
+    private const string CLASS_PREFIX = 'letterbox-cid-';
+    private const int REPEATED_COPY_BYTES = 5242880;
 
     /**
      * Points cid: references at their inline image parts. A raster image referenced more than once is encoded once

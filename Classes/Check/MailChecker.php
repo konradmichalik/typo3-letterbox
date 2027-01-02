@@ -31,9 +31,9 @@ use function strlen;
  */
 final readonly class MailChecker
 {
-    private const GMAIL_CLIP_BYTES = 104448;
-    private const EXCERPT_LENGTH = 120;
-    private const DANGEROUS_TAGS = ['script', 'form', 'iframe', 'object', 'embed'];
+    private const int GMAIL_CLIP_BYTES = 104448;
+    private const int EXCERPT_LENGTH = 120;
+    private const array DANGEROUS_TAGS = ['script', 'form', 'iframe', 'object', 'embed'];
 
     public function __construct(
         private MailHtmlDocument $htmlDocument = new MailHtmlDocument(),

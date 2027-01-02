@@ -31,10 +31,10 @@ use function is_string;
  */
 final readonly class TesterSession
 {
-    public const COOKIE_NAME = 'letterbox_inbox';
+    public const string COOKIE_NAME = 'letterbox_inbox';
     private const LIFETIME = 7 * 86400;
     // Request time is fixed at request start, and web nodes may disagree by a few seconds.
-    private const CLOCK_SKEW = 60;
+    private const int CLOCK_SKEW = 60;
 
     public function __construct(
         private Context $context,

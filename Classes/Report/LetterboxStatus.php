@@ -40,7 +40,7 @@ use function sprintf;
  */
 final readonly class LetterboxStatus implements StatusProviderInterface
 {
-    private const LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang.xlf:';
+    private const string LANGUAGE_FILE = 'LLL:EXT:typo3_letterbox/Resources/Private/Language/locallang.xlf:';
 
     public function __construct(
         private MailRepository $mailRepository,

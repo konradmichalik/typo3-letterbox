@@ -29,13 +29,13 @@ use function is_string;
  */
 final readonly class InboxQuery
 {
-    public const MAX_QUERY_LENGTH = 200;
-    private const MAIL_ID_PATTERN = '/^[0-9a-f]{32}$/D';
-    private const TABS = ['html', 'text', 'headers', 'source', 'links', 'checks', 'attachments'];
-    private const WIDTHS = ['desktop', 'tablet', 'mobile'];
-    private const DEFAULT_WIDTH = 'desktop';
-    private const VIEWS = ['preview', 'code'];
-    private const DEFAULT_VIEW = 'preview';
+    public const int MAX_QUERY_LENGTH = 200;
+    private const string MAIL_ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    private const array TABS = ['html', 'text', 'headers', 'source', 'links', 'checks', 'attachments'];
+    private const array WIDTHS = ['desktop', 'tablet', 'mobile'];
+    private const string DEFAULT_WIDTH = 'desktop';
+    private const array VIEWS = ['preview', 'code'];
+    private const string DEFAULT_VIEW = 'preview';
 
     private function __construct(
         public string $query,

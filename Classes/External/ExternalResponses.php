@@ -24,9 +24,9 @@ use Psr\Http\Message\{ResponseFactoryInterface, ResponseInterface, StreamFactory
  */
 final readonly class ExternalResponses
 {
-    public const DEFAULT_POLICY = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-    private const FRAME_ANCESTORS = "frame-ancestors 'none'";
-    private const POLICY_HEADERS = [
+    public const string DEFAULT_POLICY = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    private const string FRAME_ANCESTORS = "frame-ancestors 'none'";
+    private const array POLICY_HEADERS = [
         'Cache-Control' => 'no-store, private',
         'Vary' => 'Authorization, Cookie, X-Letterbox-Token',
         'X-Robots-Tag' => 'noindex',

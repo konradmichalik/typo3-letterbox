@@ -51,13 +51,13 @@ use function dirname;
 #[WithTypo3ConfVars(['MAIL' => ['transport' => LetterboxTransport::class]])]
 final class ApiMiddlewareTest extends FunctionalTestCase
 {
-    private const TOKEN = 'example-api-token-0123456789abcdef-example';
+    private const string TOKEN = 'example-api-token-0123456789abcdef-example';
 
-    private const ENV_NAMES = ['LETTERBOX_EXTERNAL_ACCESS', 'LETTERBOX_ACCESS_TOKEN'];
+    private const array ENV_NAMES = ['LETTERBOX_EXTERNAL_ACCESS', 'LETTERBOX_ACCESS_TOKEN'];
 
-    private const HEADERS = ['X-Letterbox-Token' => self::TOKEN];
+    private const array HEADERS = ['X-Letterbox-Token' => self::TOKEN];
 
-    private const API_CSP = "default-src 'none'; frame-ancestors 'none'";
+    private const string API_CSP = "default-src 'none'; frame-ancestors 'none'";
 
     protected array $testExtensionsToLoad = [
         'typo3_letterbox',
